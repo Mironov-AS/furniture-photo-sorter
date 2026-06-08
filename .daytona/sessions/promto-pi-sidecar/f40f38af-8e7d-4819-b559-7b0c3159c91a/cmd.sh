@@ -1,0 +1,33 @@
+export HOME="/home/user"
+export PATH="/opt/promto-node-v22.19.0/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/lib/node_modules/.bin:/usr/lib/node_modules/.bin:$HOME/.npm-global/bin:$(npm config get prefix 2>/dev/null || echo /usr/local)/bin:$PATH"
+export PROMTO_PI_SIDECAR_PORT=18765
+export PROMTO_PI_SIDECAR_TOKEN=XWMMv6N4567SFmtVSMiLrtOq04Ztomdl
+export PROMTO_PI_CWD="/home/user"
+export PROMTO_PI_AGENT_DIR_BASE="/home/user/.pi-promto-sidecar"
+export PROMTO_PI_PACKAGE_ROOT=/opt/promto-node-v22.19.0/lib/node_modules
+export PI_TELEMETRY="$(echo MA== | base64 -d)"
+export PI_PROVIDER="$(echo bWluaW1heA== | base64 -d)"
+export PI_MODEL="$(echo TWluaU1heC1NMi43LWhpZ2hzcGVlZA== | base64 -d)"
+export PROMTO_PI_EXTENSION_SOURCES="$(echo bnBtOnBpLXNpbXBsaWZ5LG5wbTpwaS1sZW5zLG5wbTpwaS1tb25vLWZpZ21h | base64 -d)"
+export PROMTO_PI_VISION_PROXY_ENABLED="$(echo MA== | base64 -d)"
+export PI_VISION_PROXY_MODE="$(echo YWx3YXlz | base64 -d)"
+export PI_VISION_PROXY_INCLUDE_CONTEXT="$(echo ZmFsc2U= | base64 -d)"
+export PI_VISION_PROXY_TOOL="$(echo b24= | base64 -d)"
+export PI_VISION_PROXY_MAX_IMAGES_PER_CALL="$(echo MTA= | base64 -d)"
+export PI_VISION_PROXY_MAX_BATCH="$(echo NA== | base64 -d)"
+export PI_VISION_PROXY_CACHE_SIZE="$(echo NTA= | base64 -d)"
+export PI_VISION_PROXY_MAX_IMAGE_BYTES="$(echo MTA0ODU3NjA= | base64 -d)"
+export PROMTO_PI_VISION_PROXY_AUTO_CONSENT="$(echo MQ== | base64 -d)"
+export EXA_API_KEY="$(echo OGRlMDFmMGItYTkwMi00YjgzLWIzYjctNWM2NDUzYzg2YTJm | base64 -d)"
+export PI_VISION_PROXY_MODEL="$(echo b3BlbnJvdXRlci9nb29nbGUvZ2VtaW5pLTIuNS1mbGFzaC1saXRl | base64 -d)"
+export MINIMAX_API_KEY="$(echo c2stY3AtRV9lU3VHbllBY3hxbUFSUjhKaUNnanFNNkpIQThjX1Fnb2NFWjNEa1N1VlVWMXk2dFh6N3BEUUFVaU5WLWxxOEgtM1MzbThSUWVsSVRDYmJuNElmYnRySFF2OHJ5bVlmZ0d4dENhVG02cXQtV293bnU2eDFEZmc= | base64 -d)"
+export OPENROUTER_API_KEY="$(echo c2stb3ItdjEtZTA2M2QxZWY4NGU1OGY3NWI1ODYxZjgxMmNhNmMzNTc5NjJmNTIzN2Q1ZWRkOThjN2Y4YzY4YWJiZWMxOGY5NA== | base64 -d)"
+export GIT_PROXY_SECRET="$(echo MGIyYzA3OTIzYzc4NWExMDAwNzBlMmY0NTEyMzQ2ZjBmM2E4N2Q1MzM5ODk1NmE1ODRhMGVmNmMxM2Q5MjlmZA== | base64 -d)"
+export GIT_PROXY_URL="$(echo aHR0cHM6Ly9hcGkucHJvbXRvLmFpL2dpdC1wcm94eQ== | base64 -d)"
+export PUBLISH_OPS_TOKEN="$(echo b3BzX3YxLmV5SnBZWFFpT2pFM09EQTVNalF6TmpFc0ltOTNibVZ5WDNWelpYSmZhV1FpT2prME1qQXpNemMxTWl3aWMyRnVaR0p2ZUY5cFpDSTZJbUZsTkRBd09UUTBMVFZoWm1RdE5HWTRZaTA0WkdKbExXRXpaalkyTURFeE1qRTNOeUlzSW5ZaU9qRjkubWlNZWEyckU5Q1NJRXZCOU5rZFJzWlBSN0VGd3hYYWlQUi1RYmxNMlRnNA== | base64 -d)"
+export PUBLISH_OPS_URL="$(echo aHR0cHM6Ly9hcGkucHJvbXRvLmFpL2FwaS9wdWJsaXNoL29wcw== | base64 -d)"
+export ASSET_OPS_TOKEN="$(echo b3BzX3YxLmV5SnBZWFFpT2pFM09EQTVNalF6TmpFc0ltOTNibVZ5WDNWelpYSmZhV1FpT2prME1qQXpNemMxTWl3aWMyRnVaR0p2ZUY5cFpDSTZJbUZsTkRBd09UUTBMVFZoWm1RdE5HWTRZaTA0WkdKbExXRXpaalkyTURFeE1qRTNOeUlzSW5ZaU9qRjkubWlNZWEyckU5Q1NJRXZCOU5rZFJzWlBSN0VGd3hYYWlQUi1RYmxNMlRnNA== | base64 -d)"
+export ASSET_OPS_URL="$(echo aHR0cHM6Ly9hcGkucHJvbXRvLmFpL2FwaS9hc3NldHM= | base64 -d)"
+export PREVIEW_SCREENSHOT_URL="$(echo aHR0cHM6Ly9hcGkucHJvbXRvLmFpL2FwaS9wcmV2aWV3LXNjcmVlbnNob3Q= | base64 -d)"
+cd /home/user/.promto-pi-sidecar
+exec node /home/user/.promto-pi-sidecar/server.mjs

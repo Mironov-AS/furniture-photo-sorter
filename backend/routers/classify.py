@@ -63,21 +63,26 @@ async def update_classification(
         raise HTTPException(status_code=404, detail="Сессия не найдена")
     
     # Находим и обновляем классификацию
-    updated = False
-    for classification in session.classifications:
+    updated_classification = None
+    for i, classification in enumerate(session.classifications):
         if classification.fileId == file_id:
-            classification.viewType = view_type
-            classification.needsReview = False
-            classification.confidence = 100  # Ручная корректировка = 100%
-            updated = True
+            # Создаём новый объект с обновлёнными значениями
+            session.classifications[i] = ClassificationResult(
+                fileId=classification.fileId,
+                viewType=view_type,
+                confidence=100,  # Ручная корректировка = 100%
+                needsReview=False,
+                reasoning="Скорректировано вручную"
+            )
+            updated_classification = session.classifications[i]
             break
     
-    if not updated:
+    if not updated_classification:
         raise HTTPException(status_code=404, detail="Классификация не найдена")
     
     storage.update_session(session)
     
-    return {"success": True, "classification": classification}
+    return {"success": True, "classification": updated_classification}
 
 
 @router.put("/classify/batch/{session_id}")

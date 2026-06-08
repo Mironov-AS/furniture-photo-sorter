@@ -89,7 +89,7 @@ export async function updateClassification(
 	viewType: string,
 ): Promise<void> {
 	await api.put(`/classify/${sessionId}/${fileId}`, null, {
-		params: { viewType },
+		params: { view_type: viewType },
 	});
 }
 
@@ -99,7 +99,7 @@ export async function batchUpdateClassifications(
 	viewType: string,
 ): Promise<void> {
 	await api.put(`/classify/batch/${sessionId}`, fileIds, {
-		params: { viewType },
+		params: { view_type: viewType },
 	});
 }
 

@@ -1,0 +1,1 @@
+cd /home/user/backend && /home/user/backend/venv/bin/python3 /home/user/backend/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8081

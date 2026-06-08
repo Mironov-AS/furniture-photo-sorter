@@ -1,6 +1,6 @@
 {
-  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 2 issue(s) must be fixed:\n  L185: Type \"float | floating[Any]\" is not assignable to return type \"float\"\n    Type \"float | floating[Any]\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  L248: Type \"floating[Any] | int\" is not assignable to return type \"float\"\n    Type \"floating[Any] | int\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"",
-  "sessionId": "lens-mq584rmn-eea98948",
-  "projectSeqStart": 53,
-  "projectSeqEnd": 54
+  "signature": "frontend/src/api/client.ts::🕸️ Impact cascade from edited file:\nDirect importers: App.tsx\nDirect callers: App.tsx\nCheck next: App.tsx\nRisk: exported symbol changed\n📐 Cascade errors in 1 neighbor file(s) — fix before finishing turn:\n<diagnostics file=\"src/App.tsx\" reason=\"imports\">\n  line 12, col 2 rule=cascade:6133: 'getSession' is declared but its value is never read.\n  line 17, col 2 rule=cascade:6133: 'getClassificationStatus' is declared but its value is never read.\n  line 152, col 11 rule=cascade:6133: 'result' is declared but its value is never read.\n</diagnostics>",
+  "sessionId": "lens-mq58e59v-49584c01",
+  "projectSeqStart": 56,
+  "projectSeqEnd": 57
 }

@@ -60,3 +60,9 @@
 {"ts":"2026-06-08T13:07:24.238Z","phase":"runner_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"client_unavailable","status":"skipped"}
 {"ts":"2026-06-08T13:09:28.233Z","phase":"runner_start","filePath":"/home/user/backend/services/yandex_art.py"}
 {"ts":"2026-06-08T13:09:28.234Z","phase":"runner_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"client_unavailable","status":"skipped"}
+{"ts":"2026-06-08T13:13:31.867Z","phase":"runner_start","filePath":"/home/user/backend/routers/classify.py"}
+{"ts":"2026-06-08T13:13:31.868Z","phase":"runner_skip","filePath":"/home/user/backend/routers/classify.py","reason":"client_unavailable","status":"skipped"}
+{"ts":"2026-06-08T13:14:52.818Z","phase":"runner_start","filePath":"/home/user/frontend/src/api/client.ts"}
+{"ts":"2026-06-08T13:14:52.819Z","phase":"runner_skip","filePath":"/home/user/frontend/src/api/client.ts","reason":"client_unavailable","status":"skipped"}
+{"ts":"2026-06-08T13:15:27.484Z","phase":"runner_start","filePath":"/home/user/frontend/src/api/client.ts"}
+{"ts":"2026-06-08T13:15:27.486Z","phase":"runner_skip","filePath":"/home/user/frontend/src/api/client.ts","reason":"client_unavailable","status":"skipped"}

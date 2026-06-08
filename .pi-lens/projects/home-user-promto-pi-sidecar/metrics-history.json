@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "files": {
+    "../frontend/src/api/client.ts": {
+      "latest": {
+        "commit": "de2c1d5b",
+        "timestamp": "2026-06-08T13:14:33.269Z",
+        "mi": 34.2,
+        "cognitive": 0,
+        "nesting": 2,
+        "lines": 126,
+        "maxCyclomatic": 1,
+        "entropy": 5.46
+      },
+      "history": [
+        {
+          "commit": "de2c1d5b",
+          "timestamp": "2026-06-08T13:14:33.269Z",
+          "mi": 34.2,
+          "cognitive": 0,
+          "nesting": 2,
+          "lines": 126,
+          "maxCyclomatic": 1,
+          "entropy": 5.46
+        }
+      ],
+      "trend": "stable"
+    }
+  },
+  "capturedAt": "2026-06-08T13:14:38.270Z"
+}
