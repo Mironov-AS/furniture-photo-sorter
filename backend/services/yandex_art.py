@@ -75,6 +75,10 @@ class FurnitureViewClassifier:
             print(f"[CV+GPT] Error: {e}")
             return self._fallback(view_types, str(e))
     
+    def classify_furniture_view(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
+        """Алиас для analyze() для обратной совместимости с classifier.py"""
+        return self.analyze(image_path, view_types)
+    
     def _extract_features(self, img: np.ndarray) -> ImageFeatures:
         """Извлекает признаки изображения через OpenCV"""
         
