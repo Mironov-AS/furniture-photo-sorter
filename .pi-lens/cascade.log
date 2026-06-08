@@ -110,3 +110,12 @@
 {"ts":"2026-06-08T13:46:31.705Z","phase":"reverse_deps_cache","filePath":"/home/user/backend/services/yandex_art.py","metadata":{"action":"merge_neighbors","depth":1,"neighborCount":0,"neighbors":[]}}
 {"ts":"2026-06-08T13:46:31.705Z","phase":"neighbors_computed","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"totalNeighborCount":0,"importerCount":0,"callerCount":0,"referenceCount":0,"riskFlags":[],"metadata":{"neighbors":[]}}
 {"ts":"2026-06-08T13:46:31.705Z","phase":"cascade_result","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"diagnosticCount":0,"metadata":{"filesWithErrors":0,"hasOutput":false,"noNeighbors":true,"noErrors":false,"neighbors":[]}}
+{"ts":"2026-06-08T14:07:48.119Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}
+{"ts":"2026-06-08T14:08:19.473Z","phase":"reverse_deps_cache","filePath":"/home/user/backend/services/yandex_art.py","durationMs":24,"metadata":{"action":"refresh_from_review_graph","savedToSnapshot":false,"importsFileCount":11,"importedByFileCount":11,"importEdgeCount":0}}
+{"ts":"2026-06-08T14:08:19.473Z","phase":"graph_build","filePath":"/home/user/backend/services/yandex_art.py","graphBuiltMs":23,"graphReused":true,"graphNodeCount":11,"graphFileCount":11,"graphChangedSymbolCount":0,"metadata":{"graphBuildMode":"incremental"}}
+{"ts":"2026-06-08T14:08:19.474Z","phase":"reverse_deps_cache","filePath":"/home/user/backend/services/yandex_art.py","metadata":{"action":"merge_neighbors","depth":1,"neighborCount":0,"neighbors":[]}}
+{"ts":"2026-06-08T14:08:19.474Z","phase":"neighbors_computed","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"totalNeighborCount":0,"importerCount":0,"callerCount":0,"referenceCount":0,"riskFlags":[],"metadata":{"neighbors":[]}}
+{"ts":"2026-06-08T14:08:19.475Z","phase":"cascade_result","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"diagnosticCount":0,"metadata":{"filesWithErrors":0,"hasOutput":false,"noNeighbors":true,"noErrors":false,"neighbors":[]}}
+{"ts":"2026-06-08T14:16:08.454Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}
+{"ts":"2026-06-08T14:17:39.173Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}
+{"ts":"2026-06-08T14:18:01.063Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}

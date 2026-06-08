@@ -1,6 +1,6 @@
 {
-  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 4 issue(s) must be fixed:\n  L139: Type \"floating[Any] | int\" is not assignable to return type \"float\"\n    Type \"floating[Any] | int\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  L192: No overloads for \"kmeans\" match the provided arguments\n  L192: Argument of type \"None\" cannot be assigned to parameter \"bestLabels\" of type \"MatLike\" in function \"kmeans\"\n    Type \"None\" is not assignable to type \"MatLike\"\n      \"None\" is not assignable to \"Mat\"\n      \"None\" is not assignable to \"ndarray[Any, dtype[integer[Any] | floating[Any]]]\"\n  Import \"cv2\" could not be resolved",
-  "sessionId": "lens-mq5973pw-8eb0df8f",
-  "projectSeqStart": 59,
-  "projectSeqEnd": 60
+  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 1 issue(s) must be fixed:\n  L94: Cannot access attribute \"_call_openrouter_vision\" for class \"FurnitureViewClassifier*\"\n    Attribute \"_call_openrouter_vision\" is unknown",
+  "sessionId": "lens-mq5am07t-03e73e9f",
+  "projectSeqStart": 68,
+  "projectSeqEnd": 69
 }

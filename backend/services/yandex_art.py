@@ -9,9 +9,13 @@ import json
 import asyncio
 import base64
 import os
+import nest_asyncio
 from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass
 from config import get_settings
+
+# Разрешаем вложенные event loops для работы внутри uvicorn
+nest_asyncio.apply()
 
 
 @dataclass
@@ -86,21 +90,20 @@ If only long side visible = Вид сбоку
 JSON only: {{"viewType": "type", "confidence": 0-100}}"""
         
         try:
-            result = asyncio.run(
-                self._call_openrouter_vision(prompt, img_data, view_types)
-            )
+            # Используем синхронный вызов
+            result = self._call_openrouter_vision_sync(prompt, img_data, view_types)
             return result
         except Exception as e:
             print(f"[Vision] OpenRouter error: {e}")
             return None
     
-    async def _call_openrouter_vision(
+    def _call_openrouter_vision_sync(
         self, 
         prompt: str, 
         image_data: str,
         view_types: List[str]
     ) -> Optional[Dict[str, Any]]:
-        """Вызывает OpenRouter API с vision"""
+        """Вызывает OpenRouter API синхронно"""
         
         headers = {
             "Authorization": f"Bearer {self.openrouter_key}",
@@ -124,8 +127,8 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
             "temperature": 0.1
         }
         
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
+        with httpx.Client(timeout=60.0) as client:
+            resp = client.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers=headers,
                 json=payload
@@ -159,7 +162,7 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
                         return {
                             "viewType": vt,
                             "confidence": 70,
-                            "reasoning": f"Vision AI определил: {content[:100]}"
+                            "reasoning": f"Vision AI: {content[:100]}"
                         }
         
         return None
