@@ -8,7 +8,9 @@ interface Props {
 }
 
 export default function SettingsModal({ isOpen, onClose }: Props) {
-	const [activeTab, setActiveTab] = useState<"viewTypes" | "templates">("viewTypes");
+	const [activeTab, setActiveTab] = useState<"viewTypes" | "templates">(
+		"viewTypes",
+	);
 	const [viewTypes, setViewTypes] = useState<ViewType[]>([]);
 	const [templates, setTemplates] = useState<Template[]>([]);
 	const [newViewType, setNewViewType] = useState("");
@@ -21,10 +23,7 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 
 	const loadData = async () => {
 		try {
-			const [vt, t] = await Promise.all([
-				getViewTypes(),
-				getTemplates(),
-			]);
+			const [vt, t] = await Promise.all([getViewTypes(), getTemplates()]);
 			setViewTypes(vt);
 			setTemplates(t);
 		} catch (err) {
@@ -66,7 +65,9 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 			<div className="modal-content" onClick={(e) => e.stopPropagation()}>
 				<div className="modal-header">
 					<h2>⚙️ Настройки</h2>
-					<button className="modal-close" onClick={onClose}>✕</button>
+					<button className="modal-close" onClick={onClose}>
+						✕
+					</button>
 				</div>
 
 				<div className="modal-tabs">

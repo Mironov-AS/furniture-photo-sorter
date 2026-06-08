@@ -32,7 +32,9 @@ function App() {
 	const [step, setStep] = useState<WizardStep>(1);
 	const [session, setSession] = useState<Session | null>(null);
 	const [templates, setTemplates] = useState<Template[]>([]);
-	const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+	const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
+		null,
+	);
 	const [files, setFiles] = useState<UploadedFile[]>([]);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
@@ -84,38 +86,44 @@ function App() {
 		}
 	}, []);
 
-	const handleTemplateCreate = useCallback(async (name: string, viewTypes: ViewType[]) => {
-		try {
-			const newTemplate = await saveTemplate({
-				name,
-				viewTypes,
-				settings: {
-					article: "",
-					includeArticle: true,
-					separator: "_",
-				},
-			});
-			setTemplates((prev) => [...prev, newTemplate]);
-			return newTemplate;
-		} catch (err) {
-			setError("Ошибка сохранения шаблона");
-			console.error(err);
-			return null;
-		}
-	}, []);
-
-	const handleTemplateDelete = useCallback(async (templateId: string) => {
-		try {
-			await deleteTemplate(templateId);
-			setTemplates((prev) => prev.filter((t) => t.id !== templateId));
-			if (selectedTemplate?.id === templateId) {
-				setSelectedTemplate(null);
+	const handleTemplateCreate = useCallback(
+		async (name: string, viewTypes: ViewType[]) => {
+			try {
+				const newTemplate = await saveTemplate({
+					name,
+					viewTypes,
+					settings: {
+						article: "",
+						includeArticle: true,
+						separator: "_",
+					},
+				});
+				setTemplates((prev) => [...prev, newTemplate]);
+				return newTemplate;
+			} catch (err) {
+				setError("Ошибка сохранения шаблона");
+				console.error(err);
+				return null;
 			}
-		} catch (err) {
-			setError("Ошибка удаления шаблона");
-			console.error(err);
-		}
-	}, [selectedTemplate]);
+		},
+		[],
+	);
+
+	const handleTemplateDelete = useCallback(
+		async (templateId: string) => {
+			try {
+				await deleteTemplate(templateId);
+				setTemplates((prev) => prev.filter((t) => t.id !== templateId));
+				if (selectedTemplate?.id === templateId) {
+					setSelectedTemplate(null);
+				}
+			} catch (err) {
+				setError("Ошибка удаления шаблона");
+				console.error(err);
+			}
+		},
+		[selectedTemplate],
+	);
 
 	const handleFilesUpload = useCallback(
 		async (uploadedFiles: File[]) => {
@@ -132,7 +140,8 @@ function App() {
 				}
 
 				// Добавляем файлы с дефолтным типом из шаблона
-				const defaultViewType = selectedTemplate?.viewTypes[0]?.name || "Прямой вид";
+				const defaultViewType =
+					selectedTemplate?.viewTypes[0]?.name || "Прямой вид";
 				const newFiles = result.uploaded.map((f, idx) => ({
 					...f,
 					viewType: defaultViewType,
@@ -314,11 +323,18 @@ function App() {
 
 	return (
 		<div className="app">
-			<button className="settings-btn" onClick={() => setShowSettings(true)} title="Настройки">
+			<button
+				className="settings-btn"
+				onClick={() => setShowSettings(true)}
+				title="Настройки"
+			>
 				⚙️
 			</button>
 
-			<SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />
+			<SettingsModal
+				isOpen={showSettings}
+				onClose={() => setShowSettings(false)}
+			/>
 
 			<header className="app-header">
 				<h1>📷 Сортировщик фотографий мебели</h1>
