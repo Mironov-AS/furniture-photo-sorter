@@ -146,6 +146,12 @@ export async function deleteTemplate(templateId: string): Promise<void> {
 	await api.delete(`/templates/${templateId}`);
 }
 
+// View Types Reference
+export async function getViewTypes(): Promise<ViewType[]> {
+	const response = await api.get("/view-types");
+	return response.data;
+}
+
 // Cleanup
 export async function cleanupExpired(): Promise<{ cleaned: number }> {
 	const response = await api.post("/cleanup");

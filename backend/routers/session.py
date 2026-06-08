@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from utils.storage import storage
-from models import Session, ProcessingSettings, ViewType, Template
+from models import Session, ProcessingSettings, ViewType, Template, ViewTypeReference, STANDARD_VIEW_TYPES
 from typing import List
 import json
 import uuid
@@ -29,6 +29,12 @@ def _save_templates(templates: List[Template]) -> None:
     
     with open(TEMPLATES_FILE, "w", encoding="utf-8") as f:
         json.dump([t.model_dump(mode="json") for t in templates], f, ensure_ascii=False, indent=2)
+
+
+@router.get("/view-types")
+async def list_view_types() -> List[ViewTypeReference]:
+    """Получение справочника типов видов"""
+    return STANDARD_VIEW_TYPES
 
 
 @router.post("/session")
