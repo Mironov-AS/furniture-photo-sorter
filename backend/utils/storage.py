@@ -85,7 +85,7 @@ class StorageService:
             originalName=original_name,
             size=len(file_content),
             uploadedAt=datetime.now(),
-            previewUrl=f"/api/files/{session_id}/{new_filename}"
+            previewUrl=f"/api/files/preview/{new_filename}"
         )
         
         return uploaded_file

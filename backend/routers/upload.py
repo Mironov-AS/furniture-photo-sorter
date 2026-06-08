@@ -112,17 +112,23 @@ async def get_file_preview(filename: str):
     """Получение превью файла по имени"""
     from fastapi.responses import FileResponse
     
-    # Ищем файл во всех сессиях
-    for session_id in storage.sessions.keys():
-        file_path = storage.get_file_path(session_id, filename)
-        if file_path and file_path.exists():
-            ext = file_path.suffix.lower()
-            mime_types = {
-                ".jpg": "image/jpeg",
-                ".jpeg": "image/jpeg",
-                ".png": "image/png",
-                ".webp": "image/webp"
-            }
-            return FileResponse(file_path, media_type=mime_types.get(ext, "application/octet-stream"))
+    # Ищем файл во всех директориях сессий
+    uploads_dir = storage.uploads_dir
+    
+    if not uploads_dir.exists():
+        raise HTTPException(status_code=404, detail="Файл не найден")
+    
+    for session_dir in uploads_dir.iterdir():
+        if session_dir.is_dir():
+            file_path = session_dir / filename
+            if file_path.exists():
+                ext = file_path.suffix.lower()
+                mime_types = {
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".webp": "image/webp"
+                }
+                return FileResponse(file_path, media_type=mime_types.get(ext, "application/octet-stream"))
     
     raise HTTPException(status_code=404, detail="Файл не найден")
