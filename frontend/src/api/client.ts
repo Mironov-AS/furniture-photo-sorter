@@ -108,7 +108,7 @@ export async function updateFile(
 	sessionId: string,
 	fileId: string,
 	viewType: string,
-	order?: number
+	order?: number,
 ): Promise<void> {
 	await api.put(`/files/${sessionId}/${fileId}`, null, {
 		params: { view_type: viewType, order: order || 0 },

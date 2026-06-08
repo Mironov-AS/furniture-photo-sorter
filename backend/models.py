@@ -37,7 +37,7 @@ class ClassificationResult(BaseModel):
 
 
 class ProcessingSettings(BaseModel):
-    viewTypes: List[ViewType]
+    viewTypes: List[ViewType] = []
     article: str = ""
     includeArticle: bool = True
     separator: SeparatorEnum = SeparatorEnum.UNDERSCORE
