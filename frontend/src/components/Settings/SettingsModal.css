@@ -218,3 +218,24 @@
 	top: 10px;
 	right: 10px;
 }
+
+.templates-manager .template-card .template-actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.templates-manager .template-card {
+	padding-right: 60px;
+}
+
+/* Template Form */
+.template-form {
+	padding: 4px;
+}
+
+.template-form h3 {
+	font-size: 16px;
+	font-weight: 600;
+	margin-bottom: 20px;
+}

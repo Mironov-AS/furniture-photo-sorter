@@ -16,8 +16,7 @@ import {
 	processSession,
 	getDownloadUrl,
 	getTemplates,
-	saveTemplate,
-	deleteTemplate,
+	getViewTypes,
 } from "./api/client";
 import Wizard from "./components/Wizard/Wizard";
 import Step1Templates from "./components/Wizard/Step1Templates";
@@ -35,6 +34,7 @@ function App() {
 	const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
 		null,
 	);
+	const [allViewTypes, setAllViewTypes] = useState<ViewType[]>([]);
 	const [files, setFiles] = useState<UploadedFile[]>([]);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
@@ -46,9 +46,10 @@ function App() {
 	const [uploadProgress, setUploadProgress] = useState(0);
 	const [showSettings, setShowSettings] = useState(false);
 
-	// Загружаем шаблоны при старте
+	// Загружаем шаблоны и справочник видов при старте
 	useEffect(() => {
 		loadTemplates();
+		loadViewTypes();
 	}, []);
 
 	const loadTemplates = async () => {
@@ -57,6 +58,15 @@ function App() {
 			setTemplates(t);
 		} catch (err) {
 			console.error("Ошибка загрузки шаблонов:", err);
+		}
+	};
+
+	const loadViewTypes = async () => {
+		try {
+			const vt = await getViewTypes();
+			setAllViewTypes(vt);
+		} catch (err) {
+			console.error("Ошибка загрузки справочника видов:", err);
 		}
 	};
 
@@ -84,46 +94,7 @@ function App() {
 		} finally {
 			setIsLoading(false);
 		}
-	}, []);
-
-	const handleTemplateCreate = useCallback(
-		async (name: string, viewTypes: ViewType[]) => {
-			try {
-				const newTemplate = await saveTemplate({
-					name,
-					viewTypes,
-					settings: {
-						article: "",
-						includeArticle: true,
-						separator: "_",
-					},
-				});
-				setTemplates((prev) => [...prev, newTemplate]);
-				return newTemplate;
-			} catch (err) {
-				setError("Ошибка сохранения шаблона");
-				console.error(err);
-				return null;
-			}
-		},
-		[],
-	);
-
-	const handleTemplateDelete = useCallback(
-		async (templateId: string) => {
-			try {
-				await deleteTemplate(templateId);
-				setTemplates((prev) => prev.filter((t) => t.id !== templateId));
-				if (selectedTemplate?.id === templateId) {
-					setSelectedTemplate(null);
-				}
-			} catch (err) {
-				setError("Ошибка удаления шаблона");
-				console.error(err);
-			}
-		},
-		[selectedTemplate],
-	);
+		}, []);
 
 	const handleFilesUpload = useCallback(
 		async (uploadedFiles: File[]) => {
@@ -273,8 +244,6 @@ function App() {
 						templates={templates}
 						selectedTemplate={selectedTemplate}
 						onSelect={handleTemplateSelect}
-						onCreate={handleTemplateCreate}
-						onDelete={handleTemplateDelete}
 						isLoading={isLoading}
 					/>
 				);
@@ -292,7 +261,11 @@ function App() {
 				return (
 					<Step3Classify
 						files={files}
-						viewTypes={selectedTemplate?.viewTypes || []}
+						viewTypes={
+							allViewTypes.length > 0
+								? allViewTypes
+								: selectedTemplate?.viewTypes || []
+						}
 						onFileViewTypeChange={handleFileViewTypeChange}
 					/>
 				);
