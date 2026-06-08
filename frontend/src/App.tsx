@@ -25,6 +25,8 @@ import Step2Upload from "./components/Wizard/Step2Upload";
 import Step3Classify from "./components/Wizard/Step3Classify";
 import Step4Naming from "./components/Wizard/Step4Naming";
 import Step5Export from "./components/Wizard/Step5Export";
+import SettingsModal from "./components/Settings/SettingsModal";
+import "./components/Settings/SettingsModal.css";
 
 function App() {
 	const [step, setStep] = useState<WizardStep>(1);
@@ -40,6 +42,7 @@ function App() {
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 	const [uploadProgress, setUploadProgress] = useState(0);
+	const [showSettings, setShowSettings] = useState(false);
 
 	// Загружаем шаблоны при старте
 	useEffect(() => {
@@ -311,6 +314,12 @@ function App() {
 
 	return (
 		<div className="app">
+			<button className="settings-btn" onClick={() => setShowSettings(true)} title="Настройки">
+				⚙️
+			</button>
+
+			<SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />
+
 			<header className="app-header">
 				<h1>📷 Сортировщик фотографий мебели</h1>
 				<p>Загрузите фото, укажите типы и скачайте готовый архив</p>

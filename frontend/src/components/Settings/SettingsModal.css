@@ -1,0 +1,220 @@
+/* Settings Modal */
+.settings-btn {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 20px;
+	transition: all 0.2s ease;
+	z-index: 100;
+}
+
+.settings-btn:hover {
+	background: var(--color-bg);
+	border-color: var(--color-primary);
+}
+
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.5);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1000;
+}
+
+.modal-content {
+	background: var(--color-surface);
+	border-radius: var(--radius-lg);
+	width: 90%;
+	max-width: 600px;
+	max-height: 80vh;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px 24px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header h2 {
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.modal-close {
+	width: 32px;
+	height: 32px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	font-size: 18px;
+	border-radius: var(--radius-sm);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal-close:hover {
+	background: var(--color-bg);
+}
+
+.modal-tabs {
+	display: flex;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.tab-btn {
+	flex: 1;
+	padding: 14px 20px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--color-text-secondary);
+	transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+	background: var(--color-bg);
+}
+
+.tab-btn.active {
+	color: var(--color-primary);
+	border-bottom: 2px solid var(--color-primary);
+}
+
+.modal-body {
+	padding: 24px;
+	overflow-y: auto;
+	flex: 1;
+}
+
+/* View Types Manager */
+.add-view-type {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.add-view-type .form-input {
+	flex: 1;
+}
+
+.view-types-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.view-types-list .view-type-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+	background: var(--color-bg);
+	border-radius: var(--radius-md);
+}
+
+.view-types-list .view-type-order {
+	width: 28px;
+	height: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--color-primary);
+	color: white;
+	border-radius: 50%;
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.view-types-list .view-type-name {
+	flex: 1;
+	font-weight: 500;
+}
+
+.view-types-list .view-type-badge {
+	font-size: 11px;
+	padding: 3px 8px;
+	background: rgba(37, 99, 235, 0.1);
+	color: var(--color-primary);
+	border-radius: var(--radius-sm);
+}
+
+/* Templates Manager */
+.templates-manager .template-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.templates-manager .template-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	background: var(--color-bg);
+	border-radius: var(--radius-md);
+	position: relative;
+}
+
+.templates-manager .template-info {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.templates-manager .template-name {
+	font-weight: 600;
+}
+
+.templates-manager .template-count {
+	font-size: 13px;
+	color: var(--color-text-secondary);
+}
+
+.templates-manager .template-views {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.templates-manager .view-tag {
+	font-size: 11px;
+	padding: 3px 8px;
+	background: var(--color-surface);
+	border-radius: var(--radius-sm);
+	color: var(--color-text-secondary);
+}
+
+.templates-manager .view-more {
+	font-size: 11px;
+	color: var(--color-primary);
+}
+
+.templates-manager .template-card .btn-delete {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+}
