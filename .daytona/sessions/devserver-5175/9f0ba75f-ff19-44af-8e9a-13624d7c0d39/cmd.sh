@@ -1,0 +1,1 @@
+cd /home/user/frontend && node /home/user/frontend/node_modules/.bin/vite

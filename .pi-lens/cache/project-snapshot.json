@@ -1,8 +1,8 @@
 {
   "version": 1,
   "projectRoot": "/home/user",
-  "generatedAt": "2026-06-08T12:37:27.441Z",
-  "seq": 0,
+  "generatedAt": "2026-06-08T12:51:48.948Z",
+  "seq": 47,
   "files": {},
   "symbols": {},
   "reverseDeps": {},
@@ -14,7 +14,7 @@
   "startupScan": {
     "cwd": "/home/user",
     "scanRoot": "/home/user",
-    "projectRoot": null,
+    "projectRoot": "/home/user",
     "canWarmCaches": false,
     "reason": "home-dir"
   },

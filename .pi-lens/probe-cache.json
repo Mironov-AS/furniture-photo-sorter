@@ -33,5 +33,15 @@
     "path": "/home/user/.pi-lens/tools/node_modules/.bin/yaml-language-server",
     "mtimeMs": 1780922835659.7031,
     "cachedAt": 1780922836777
+  },
+  "prettier": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/prettier",
+    "mtimeMs": 1780922835695.704,
+    "cachedAt": 1780922939099
+  },
+  "biome": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/biome",
+    "mtimeMs": 1780922940283.11,
+    "cachedAt": 1780922941504
   }
 }

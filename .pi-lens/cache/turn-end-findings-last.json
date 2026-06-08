@@ -1,6 +1,6 @@
 {
-  "signature": "backend/config.py::📐 Cascade errors in 5 neighbor file(s) — fix before finishing turn:\n<diagnostics file=\"services/yandex_art.py\" reason=\"fallback\">\n  line 1, col 8 rule=cascade:reportMissingImports: Import \"httpx\" could not be resolved\n</diagnostics>\n<diagnostics file=\"main.py\" reason=\"fallback\">\n  line 1, col 6 rule=cascade:reportMissingImports: Import \"fastapi\" could not be resolved\n  line 2, col 6 rule=cascade:reportMissingImports: Import \"fastapi.middleware.cors\" could not be resolved\n  line 3, col 6 rule=cascade:reportMissingImports: Import \"fastapi.staticfiles\" could not be resolved\n  line 43, col 12 rule=cascade:reportMissingImports: Import \"uvicorn\" could not be resolved\n</diagnostics>\n<diagnostics file=\"routers/classify.py\" reason=\"fallback\">\n  line 1, col 6 rule=cascade:reportMissingImports: Import \"fastapi\" could not be resolved\n  line 80, col 48 rule=cascade:reportPossiblyUnboundVariable: \"classification\" is possibly unbound\n</diagnostics>\n<diagnostics file=\"routers/process.py\" reason=\"fall\n... (truncated)",
-  "sessionId": "lens-mq574gsh-ded64865",
-  "projectSeqStart": 29,
-  "projectSeqEnd": 30
+  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 1 issue(s) must be fixed:\n  Import \"httpx\" could not be resolved",
+  "sessionId": "lens-mq57mxjb-50181d3a",
+  "projectSeqStart": 47,
+  "projectSeqEnd": 48
 }

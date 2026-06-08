@@ -2,12 +2,14 @@
   "name": "pi-lens-tools",
   "version": "1.0.0",
   "dependencies": {
+    "@biomejs/biome": "^2.4.16",
     "madge": "^8.0.0",
     "oxlint": "^1.68.0",
     "pyright": "^1.1.410",
     "stylelint": "^17.13.0",
     "typescript-language-server": "^5.3.0",
     "vscode-html-languageserver-bin": "^1.4.0",
+    "vscode-langservers-extracted": "^4.10.0",
     "yaml-language-server": "^1.23.0"
   }
 }
