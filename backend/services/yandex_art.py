@@ -86,12 +86,9 @@ If only long side visible = Вид сбоку
 JSON only: {{"viewType": "type", "confidence": 0-100}}"""
         
         try:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-            result = loop.run_until_complete(
+            result = asyncio.run(
                 self._call_openrouter_vision(prompt, img_data, view_types)
             )
-            loop.close()
             return result
         except Exception as e:
             print(f"[Vision] OpenRouter error: {e}")
@@ -341,10 +338,7 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
 """
         
         try:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-            result = loop.run_until_complete(self._call_yandex(prompt))
-            loop.close()
+            result = asyncio.run(self._call_yandex(prompt))
             
             if result:
                 return result['viewType'], result['confidence']
