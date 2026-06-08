@@ -1,0 +1,5 @@
+[safe]
+	directory = /home/user
+[user]
+	email = developer@promto.ai
+	name = Promto Developer

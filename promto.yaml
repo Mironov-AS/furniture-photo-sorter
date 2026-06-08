@@ -1,0 +1,16 @@
+services:
+  backend:
+    type: backend
+    framework: fastapi
+    project_dir: backend
+    port: 8081
+    description: API для сортировки фотографий мягкой мебели
+    purpose: backend-api
+
+  frontend:
+    type: frontend
+    framework: react
+    project_dir: frontend
+    port: 5175
+    description: Веб-интерфейс для загрузки и сортировки фотографий
+    purpose: user-facing

@@ -1,0 +1,5 @@
+bind-addr: 0.0.0.0:8000
+auth: none
+disable-telemetry: true
+disable-update-check: true
+disable-getting-started-override: true

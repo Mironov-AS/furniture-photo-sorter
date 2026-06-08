@@ -1,0 +1,52 @@
+export type Separator = '-' | '_' | ' ';
+
+export interface ViewType {
+  id: string;
+  name: string;
+  order: number;
+  isCustom: boolean;
+}
+
+export interface UploadedFile {
+  id: string;
+  filename: string;
+  originalName: string;
+  size: number;
+  uploadedAt: string;
+  previewUrl: string;
+}
+
+export interface ClassificationResult {
+  fileId: string;
+  viewType: string;
+  confidence: number;
+  needsReview: boolean;
+  reasoning?: string;
+}
+
+export interface ProcessingSettings {
+  viewTypes: ViewType[];
+  article: string;
+  includeArticle: boolean;
+  separator: Separator;
+}
+
+export interface Session {
+  id: string;
+  files: UploadedFile[];
+  classifications: ClassificationResult[];
+  settings: ProcessingSettings;
+  createdAt: string;
+  expiresAt: string;
+  isClassifying: boolean;
+  isProcessing: boolean;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  viewTypes: ViewType[];
+  createdAt: string;
+}
+
+export type WizardStep = 1 | 2 | 3 | 4 | 5;

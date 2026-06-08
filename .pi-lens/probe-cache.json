@@ -1,0 +1,37 @@
+{
+  "madge": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/madge",
+    "mtimeMs": 1780922278198.5642,
+    "cachedAt": 1780922279147
+  },
+  "pyright": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/pyright",
+    "mtimeMs": 1780922301457.0674,
+    "cachedAt": 1780922304355
+  },
+  "typescript-language-server": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/typescript-language-server",
+    "mtimeMs": 1780922543426.3,
+    "cachedAt": 1780922544213
+  },
+  "typescript": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/tsc",
+    "mtimeMs": 1780922277925.5583,
+    "cachedAt": 1780922544391
+  },
+  "oxlint": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/oxlint",
+    "mtimeMs": 1780922546502.3667,
+    "cachedAt": 1780922547639
+  },
+  "stylelint": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/stylelint",
+    "mtimeMs": 1780922602257.5725,
+    "cachedAt": 1780922603574
+  },
+  "yaml-language-server": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/yaml-language-server",
+    "mtimeMs": 1780922835659.7031,
+    "cachedAt": 1780922836777
+  }
+}

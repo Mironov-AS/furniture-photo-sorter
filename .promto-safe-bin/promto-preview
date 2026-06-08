@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+def _request(method, url, body=None):
+    data = None
+    headers = {}
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        if exc.code == 404:
+            if "/request/" in url:
+                raise RuntimeError(
+                    f"HTTP 404 from {url}: preview screenshot request state was not found. "
+                    "This usually means the backend lost the request, the request expired, "
+                    "or preview-screenshot state is not shared across API instances. "
+                    f"Body: {raw[:300]}"
+                )
+            raise RuntimeError(
+                f"HTTP 404 from {url}: endpoint not found. "
+                "Check PREVIEW_SCREENSHOT_URL; it must point to the backend base "
+                "that serves /api/preview-screenshot. "
+                f"Body: {raw[:300]}"
+            )
+        raise RuntimeError(f"HTTP {exc.code} from {url}: {raw[:300]}")
+
+
+def _parse_args(args):
+    port = None
+    path = None
+    include_console = True
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--no-console":
+            include_console = False
+            i += 1
+            continue
+        if arg == "--include-console":
+            include_console = True
+            i += 1
+            continue
+        if arg == "--port" and i + 1 < len(args):
+            port = args[i + 1]
+            i += 2
+            continue
+        if arg.startswith("--port="):
+            port = arg.split("=", 1)[1]
+            i += 1
+            continue
+        if arg == "--path" and i + 1 < len(args):
+            path = args[i + 1]
+            i += 2
+            continue
+        if arg.startswith("--path="):
+            path = arg.split("=", 1)[1]
+            i += 1
+            continue
+        i += 1
+    try:
+        port_value = int(port) if port is not None else None
+    except Exception:
+        raise RuntimeError("--port must be an integer")
+    if port_value is not None and (port_value < 1 or port_value > 65535):
+        raise RuntimeError("--port must be between 1 and 65535")
+    return port_value, path, include_console
+
+
+def screenshot_current(args=None):
+    args = args or []
+    base = os.environ.get("PREVIEW_SCREENSHOT_URL", "").rstrip("/")
+    if not base:
+        raise RuntimeError("PREVIEW_SCREENSHOT_URL is not configured")
+    port, path, include_console = _parse_args(args)
+    sandbox_id = (
+        os.environ.get("DAYTONA_SANDBOX_ID")
+        or os.environ.get("PROMTO_SANDBOX_ID")
+        or os.environ.get("SANDBOX_ID")
+        or None
+    )
+    body = {
+        "sandbox_id": sandbox_id,
+        "port": port,
+        "path": path,
+        "conversation_id": os.environ.get("PROMTO_CONVERSATION_ID") or None,
+        "response_id": os.environ.get("PROMTO_RESPONSE_ID") or None,
+        "mode": "current",
+        "include_console": include_console,
+    }
+    created = _request("POST", f"{base}/request", body)
+    request_id = created.get("request_id")
+    if not request_id:
+        raise RuntimeError(f"backend did not return request_id: {created}")
+    deadline = time.time() + int(os.environ.get("PROMTO_PREVIEW_SCREENSHOT_TIMEOUT", "90"))
+    status_url = f"{base}/request/{request_id}"
+    if sandbox_id:
+        status_url += "?" + urllib.parse.urlencode({"sandbox_id": sandbox_id})
+    while time.time() < deadline:
+        status = _request("GET", status_url)
+        state = status.get("status")
+        if state == "completed" and status.get("result_path"):
+            print(status["result_path"])
+            if include_console:
+                payload = {
+                    "js_error": status.get("js_error"),
+                    "console_logs": status.get("console_logs") or [],
+                }
+                print(json.dumps(payload, ensure_ascii=False))
+            return 0
+        if state == "error":
+            raise RuntimeError(status.get("error") or "preview screenshot failed")
+        time.sleep(1.5)
+    raise RuntimeError("timed out waiting for browser PreviewTab screenshot")
+
+
+def main():
+    args = sys.argv[1:]
+    if args[:2] == ["screenshot", "--current"]:
+        return screenshot_current(args[2:])
+    if args[:2] == ["screenshot", "current"]:
+        return screenshot_current(args[2:])
+    if args[:1] == ["current"]:
+        return screenshot_current(args[1:])
+    print("Usage: promto-preview screenshot --current [--port PORT] [--path PATH] [--no-console]", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"promto-preview: {exc}", file=sys.stderr)
+        raise SystemExit(1)

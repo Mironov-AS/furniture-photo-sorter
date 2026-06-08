@@ -1,0 +1,10 @@
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+aiofiles==23.2.1
+pydantic==2.6.1
+httpx==0.26.0
+python-dotenv==1.0.1
+aiohttp==3.9.3
+pillow==10.2.0
+zipfile==36

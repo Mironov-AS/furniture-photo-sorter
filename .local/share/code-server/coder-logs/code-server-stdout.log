@@ -1,0 +1,7 @@
+[2026-06-08T12:28:05.582Z] info  code-server 4.121.0 51bc3c0f09e7b990ee35044c18d275a691c2fdc2
+[2026-06-08T12:28:05.583Z] info  Using user-data-dir /home/user/.local/share/code-server
+[2026-06-08T12:28:05.596Z] info  Using config file /home/user/.config/code-server/config.yaml
+[2026-06-08T12:28:05.597Z] info  HTTP server listening on http://0.0.0.0:8000/
+[2026-06-08T12:28:05.597Z] info    - Authentication is disabled
+[2026-06-08T12:28:05.597Z] info    - Not serving HTTPS
+[2026-06-08T12:28:05.597Z] info  Session server listening on /home/user/.local/share/code-server/code-server-ipc.sock

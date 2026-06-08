@@ -1,0 +1,18 @@
+0 verbose cli /opt/promto-node-v22.19.0/bin/node /opt/promto-node-v22.19.0/bin/npm
+1 info using npm@10.9.3
+2 info using node@v22.19.0
+3 silly config load:file:/opt/promto-node-v22.19.0/lib/node_modules/npm/npmrc
+4 silly config load:file:/home/user/.promto-pi-sidecar/.npmrc
+5 silly config load:file:/home/user/.npmrc
+6 silly config load:file:/opt/promto-node-v22.19.0/etc/npmrc
+7 verbose title npm config get prefix
+8 verbose argv "config" "get" "prefix"
+9 verbose logfile logs-max:10 dir:/home/user/.npm/_logs/2026-06-08T12_47_14_442Z-
+10 verbose logfile /home/user/.npm/_logs/2026-06-08T12_47_14_442Z-debug-0.log
+11 silly logfile start cleaning logs, removing 2 files
+12 verbose cwd /home/user/.promto-pi-sidecar
+13 verbose os Linux 6.8.0-111-generic
+14 verbose node v22.19.0
+15 verbose npm  v10.9.3
+16 verbose exit 0
+17 info ok
