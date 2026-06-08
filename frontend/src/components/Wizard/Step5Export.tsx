@@ -7,45 +7,38 @@ interface Props {
 }
 
 export default function Step5Export({ files, downloadUrl, onRestart }: Props) {
-	// Группируем файлы по типу
-	const filesByType: Record<string, UploadedFile[]> = {};
-	files.forEach((file) => {
-		const type = file.viewType || "Без типа";
-		if (!filesByType[type]) {
-			filesByType[type] = [];
-		}
-		filesByType[type].push(file);
+	// Сортируем файлы в порядке шаблона
+	const sortedFiles = [...files].sort((a, b) => {
+		const aIndex = files.findIndex((f) => f.id === a.id);
+		const bIndex = files.findIndex((f) => f.id === b.id);
+		return aIndex - bIndex;
 	});
 
 	return (
 		<div className="step">
 			<h2>📦 Готовый архив</h2>
-			<p>Архив создан. Файлы отсортированы по папкам с типом вида.</p>
+			<p>Все файлы отсортированы в порядке шаблона и упакованы в архив.</p>
 
 			<div className="export-summary">
 				<div className="summary-card">
 					<span className="summary-number">{files.length}</span>
-					<span className="summary-label">файлов</span>
-				</div>
-				<div className="summary-card">
-					<span className="summary-number">
-						{Object.keys(filesByType).length}
-					</span>
-					<span className="summary-label">типов вида</span>
+					<span className="summary-label">фотографий</span>
 				</div>
 			</div>
 
-			<h3>Содержимое архива:</h3>
-			<div className="export-structure">
-				{Object.entries(filesByType).map(([type, typeFiles]) => (
-					<div key={type} className="export-folder">
-						<div className="export-folder-name">📁 {type}</div>
-						<div className="export-files">
-							{typeFiles.map((file, idx) => (
-								<span key={file.id} className="export-file">
-									{idx + 1}. {file.originalName}
-								</span>
-							))}
+			<h3>Порядок файлов в архиве:</h3>
+			<div className="export-list">
+				{sortedFiles.map((file, index) => (
+					<div key={file.id} className="export-item">
+						<span className="export-number">{index + 1}</span>
+						<img
+							src={file.previewUrl}
+							alt={file.originalName}
+							className="export-thumb"
+						/>
+						<div className="export-info">
+							<span className="export-original">{file.originalName}</span>
+							<span className="export-type">{file.viewType}</span>
 						</div>
 					</div>
 				))}
@@ -53,7 +46,11 @@ export default function Step5Export({ files, downloadUrl, onRestart }: Props) {
 
 			<div className="export-actions">
 				{downloadUrl ? (
-					<a href={downloadUrl} className="btn btn-primary btn-lg" download>
+					<a
+						href={downloadUrl}
+						className="btn btn-primary btn-lg"
+						download
+					>
 						⬇️ Скачать архив
 					</a>
 				) : (

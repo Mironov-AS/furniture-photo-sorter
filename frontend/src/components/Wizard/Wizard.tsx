@@ -7,11 +7,11 @@ interface WizardProps {
 }
 
 const STEPS = [
-	{ number: 1, label: "Загрузка" },
-	{ number: 2, label: "Порядок видов" },
-	{ number: 3, label: "Именование" },
-	{ number: 4, label: "Проверка" },
-	{ number: 5, label: "Результат" },
+	{ number: 1, label: "Шаблон" },
+	{ number: 2, label: "Загрузка" },
+	{ number: 3, label: "Классификация" },
+	{ number: 4, label: "Именование" },
+	{ number: 5, label: "Архив" },
 ];
 
 function Wizard({ currentStep, children }: WizardProps) {

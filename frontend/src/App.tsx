@@ -5,35 +5,33 @@ import type {
 	ViewType,
 	Separator,
 	UploadedFile,
+	Template,
 } from "./types";
 import {
 	createSession,
 	updateSettings,
 	uploadFiles,
 	deleteFile,
+	updateFile,
 	processSession,
 	getDownloadUrl,
-	DEFAULT_VIEW_TYPES,
+	getTemplates,
+	saveTemplate,
+	deleteTemplate,
 } from "./api/client";
 import Wizard from "./components/Wizard/Wizard";
-import Step1Upload from "./components/Wizard/Step1Upload";
-import Step2Sort from "./components/Wizard/Step2Sort";
+import Step1Templates from "./components/Wizard/Step1Templates";
+import Step2Upload from "./components/Wizard/Step2Upload";
 import Step3Classify from "./components/Wizard/Step3Classify";
 import Step4Naming from "./components/Wizard/Step4Naming";
 import Step5Export from "./components/Wizard/Step5Export";
 
-const DEFAULT_SETTINGS = {
-	viewTypes: DEFAULT_VIEW_TYPES,
-	article: "",
-	includeArticle: true,
-	separator: "_" as Separator,
-};
-
 function App() {
 	const [step, setStep] = useState<WizardStep>(1);
 	const [session, setSession] = useState<Session | null>(null);
+	const [templates, setTemplates] = useState<Template[]>([]);
+	const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
 	const [files, setFiles] = useState<UploadedFile[]>([]);
-	const [viewTypes, setViewTypes] = useState<ViewType[]>(DEFAULT_VIEW_TYPES);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
 	const [separator, setSeparator] = useState<Separator>("_");
@@ -43,24 +41,78 @@ function App() {
 	const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 	const [uploadProgress, setUploadProgress] = useState(0);
 
-	// Создаём сессию при монтировании
+	// Загружаем шаблоны при старте
 	useEffect(() => {
-		initSession();
+		loadTemplates();
 	}, []);
 
-	const initSession = async () => {
+	const loadTemplates = async () => {
 		try {
-			setIsLoading(true);
-			setError(null);
-			const newSession = await createSession(DEFAULT_SETTINGS);
+			const t = await getTemplates();
+			setTemplates(t);
+		} catch (err) {
+			console.error("Ошибка загрузки шаблонов:", err);
+		}
+	};
+
+	const handleTemplateSelect = useCallback(async (template: Template) => {
+		setSelectedTemplate(template);
+		setIsLoading(true);
+		setError(null);
+
+		try {
+			// Создаём сессию с настройками шаблона
+			const newSession = await createSession({
+				viewTypes: template.viewTypes,
+				article: template.settings?.article || "",
+				includeArticle: template.settings?.includeArticle ?? true,
+				separator: template.settings?.separator || "_",
+			});
 			setSession(newSession);
+			setArticle(template.settings?.article || "");
+			setIncludeArticle(template.settings?.includeArticle ?? true);
+			setSeparator(template.settings?.separator || "_");
+			setStep(2);
 		} catch (err) {
 			setError("Ошибка создания сессии");
 			console.error(err);
 		} finally {
 			setIsLoading(false);
 		}
-	};
+	}, []);
+
+	const handleTemplateCreate = useCallback(async (name: string, viewTypes: ViewType[]) => {
+		try {
+			const newTemplate = await saveTemplate({
+				name,
+				viewTypes,
+				settings: {
+					article: "",
+					includeArticle: true,
+					separator: "_",
+				},
+			});
+			setTemplates((prev) => [...prev, newTemplate]);
+			return newTemplate;
+		} catch (err) {
+			setError("Ошибка сохранения шаблона");
+			console.error(err);
+			return null;
+		}
+	}, []);
+
+	const handleTemplateDelete = useCallback(async (templateId: string) => {
+		try {
+			await deleteTemplate(templateId);
+			setTemplates((prev) => prev.filter((t) => t.id !== templateId));
+			if (selectedTemplate?.id === templateId) {
+				setSelectedTemplate(null);
+			}
+		} catch (err) {
+			setError("Ошибка удаления шаблона");
+			console.error(err);
+		}
+	}, [selectedTemplate]);
 
 	const handleFilesUpload = useCallback(
 		async (uploadedFiles: File[]) => {
@@ -69,7 +121,6 @@ function App() {
 			try {
 				setIsLoading(true);
 				setError(null);
-				setUploadProgress(0);
 
 				const result = await uploadFiles(session.id, uploadedFiles);
 
@@ -77,10 +128,11 @@ function App() {
 					setError(`Ошибки загрузки: ${result.errors.join(", ")}`);
 				}
 
-				// Добавляем файлы с дефолтным типом
+				// Добавляем файлы с дефолтным типом из шаблона
+				const defaultViewType = selectedTemplate?.viewTypes[0]?.name || "Прямой вид";
 				const newFiles = result.uploaded.map((f, idx) => ({
 					...f,
-					viewType: viewTypes[0]?.name || "Прямой вид",
+					viewType: defaultViewType,
 					order: files.length + idx + 1,
 				}));
 
@@ -93,7 +145,7 @@ function App() {
 				setIsLoading(false);
 			}
 		},
-		[session, viewTypes, files.length],
+		[session, selectedTemplate, files.length],
 	);
 
 	const handleFileDelete = useCallback(
@@ -111,38 +163,48 @@ function App() {
 		[session],
 	);
 
-	const handleReorder = useCallback((newOrder: UploadedFile[]) => {
-		setFiles(newOrder.map((f, idx) => ({ ...f, order: idx + 1 })));
-	}, []);
-
 	const handleFileViewTypeChange = useCallback(
-		(fileId: string, viewType: string) => {
+		async (fileId: string, viewType: string) => {
 			setFiles((prev) =>
 				prev.map((f) => (f.id === fileId ? { ...f, viewType } : f)),
 			);
+
+			// Сохраняем на бэкенде
+			if (session) {
+				try {
+					await updateFile(session.id, fileId, viewType);
+				} catch (err) {
+					console.error("Ошибка сохранения типа:", err);
+				}
+			}
 		},
-		[],
+		[session],
 	);
 
 	const handleNext = useCallback(async () => {
 		if (!session) return;
 
 		try {
-			// Сохраняем настройки
-			await updateSettings(session.id, {
-				viewTypes,
-				article,
-				includeArticle,
-				separator,
-			});
-
-			if (step === 1) {
-				setStep(2);
-			} else if (step === 2) {
+			if (step === 2) {
+				// Сохраняем настройки именования
+				await updateSettings(session.id, {
+					viewTypes: selectedTemplate?.viewTypes || [],
+					article,
+					includeArticle,
+					separator,
+				});
 				setStep(3);
 			} else if (step === 3) {
 				setStep(4);
 			} else if (step === 4) {
+				// Сохраняем финальные настройки
+				await updateSettings(session.id, {
+					viewTypes: selectedTemplate?.viewTypes || [],
+					article,
+					includeArticle,
+					separator,
+				});
+
 				// Запускаем обработку
 				setIsProcessing(true);
 				setError(null);
@@ -157,7 +219,7 @@ function App() {
 			setIsProcessing(false);
 			console.error(err);
 		}
-	}, [session, step, viewTypes, article, includeArticle, separator]);
+	}, [session, step, selectedTemplate, article, includeArticle, separator]);
 
 	const handleBack = useCallback(() => {
 		if (step > 1) {
@@ -167,19 +229,19 @@ function App() {
 
 	const handleRestart = useCallback(() => {
 		setFiles([]);
-		setViewTypes(DEFAULT_VIEW_TYPES);
+		setSelectedTemplate(null);
+		setSession(null);
 		setArticle("");
 		setIncludeArticle(true);
 		setSeparator("_");
 		setDownloadUrl(null);
 		setStep(1);
-		initSession();
 	}, []);
 
 	const canProceed = () => {
 		switch (step) {
 			case 1:
-				return files.length > 0;
+				return selectedTemplate !== null;
 			case 2:
 				return files.length > 0;
 			case 3:
@@ -195,7 +257,18 @@ function App() {
 		switch (step) {
 			case 1:
 				return (
-					<Step1Upload
+					<Step1Templates
+						templates={templates}
+						selectedTemplate={selectedTemplate}
+						onSelect={handleTemplateSelect}
+						onCreate={handleTemplateCreate}
+						onDelete={handleTemplateDelete}
+						isLoading={isLoading}
+					/>
+				);
+			case 2:
+				return (
+					<Step2Upload
 						files={files}
 						onUpload={handleFilesUpload}
 						onDelete={handleFileDelete}
@@ -203,19 +276,11 @@ function App() {
 						progress={uploadProgress}
 					/>
 				);
-			case 2:
-				return (
-					<Step2Sort
-						files={files}
-						onReorder={handleReorder}
-						onDelete={handleFileDelete}
-					/>
-				);
 			case 3:
 				return (
 					<Step3Classify
 						files={files}
-						viewTypes={viewTypes}
+						viewTypes={selectedTemplate?.viewTypes || []}
 						onFileViewTypeChange={handleFileViewTypeChange}
 					/>
 				);
@@ -244,24 +309,11 @@ function App() {
 		}
 	};
 
-	if (isLoading && !session) {
-		return (
-			<div className="app">
-				<div
-					className="app-content"
-					style={{ textAlign: "center", paddingTop: "100px" }}
-				>
-					<p>Загрузка...</p>
-				</div>
-			</div>
-		);
-	}
-
 	return (
 		<div className="app">
 			<header className="app-header">
 				<h1>📷 Сортировщик фотографий мебели</h1>
-				<p>Ручная сортировка и именование файлов</p>
+				<p>Загрузите фото, укажите типы и скачайте готовый архив</p>
 			</header>
 
 			<main className="app-content">
@@ -273,13 +325,9 @@ function App() {
 					</div>
 				)}
 
-				{step < 5 && (
+				{step > 1 && step < 5 && (
 					<div className="wizard-footer">
-						<button
-							className="btn btn-secondary"
-							onClick={handleBack}
-							disabled={step === 1}
-						>
+						<button className="btn btn-secondary" onClick={handleBack}>
 							← Назад
 						</button>
 

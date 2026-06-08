@@ -26,10 +26,10 @@ export default function Step4Naming({
 			parts.push(article);
 		}
 
-		// Номер с ведущим нулем
+		// Номер
 		parts.push(String(index + 1).padStart(2, "0"));
 
-		// Тип вида (только буквы и пробелы)
+		// Тип вида (очищаем)
 		const viewTypeClean = file.viewType
 			.replace(/\s*\([^)]*\)\s*/g, "")
 			.trim()
@@ -41,20 +41,28 @@ export default function Step4Naming({
 		return parts.join(separator) + "." + ext;
 	};
 
+	// Сортируем файлы по порядку видов в шаблоне
+	const sortedFiles = [...files].sort((a, b) => {
+		const aIndex = files.findIndex((f) => f.id === a.id);
+		const bIndex = files.findIndex((f) => f.id === b.id);
+		return aIndex - bIndex;
+	});
+
 	return (
 		<div className="step">
 			<h2>✏️ Наименование файлов</h2>
-			<p>Настройте правила формирования имён файлов в архиве.</p>
+			<p>Настройте правила формирования имён файлов.</p>
 
 			<div className="naming-settings">
 				<div className="setting-group">
 					<label>
-						<span>Артикул (префикс):</span>
+						<span>Артикул модели:</span>
 						<input
 							type="text"
 							value={article}
 							onChange={(e) => onArticleChange(e.target.value)}
 							placeholder="Например: SOFA-001"
+							className="form-input"
 						/>
 					</label>
 					<label className="checkbox">
@@ -72,11 +80,13 @@ export default function Step4Naming({
 						<span>Разделитель:</span>
 						<select
 							value={separator}
-							onChange={(e) => onSeparatorChange(e.target.value as Separator)}
+							onChange={(e) =>
+								onSeparatorChange(e.target.value as Separator)
+							}
+							className="form-select"
 						>
 							<option value="_">Нижнее подчёркивание (_)</option>
 							<option value="-">Дефис (-)</option>
-							<option value=" ">Пробел ( )</option>
 						</select>
 					</label>
 				</div>
@@ -84,20 +94,23 @@ export default function Step4Naming({
 
 			<h3>Превью имён файлов:</h3>
 			<div className="preview-list">
-				{files.slice(0, 10).map((file, index) => (
+				{sortedFiles.slice(0, 15).map((file, index) => (
 					<div key={file.id} className="preview-item">
 						<span className="preview-number">{index + 1}</span>
 						<img
-							src={`/api/files/preview/${file.filename}`}
+							src={file.previewUrl}
 							alt={file.originalName}
 							className="preview-thumb"
 						/>
-						<code className="preview-name">{getFileName(file, index)}</code>
+						<div className="preview-info">
+							<code className="preview-name">{getFileName(file, index)}</code>
+							<span className="preview-type">{file.viewType}</span>
+						</div>
 					</div>
 				))}
-				{files.length > 10 && (
+				{sortedFiles.length > 15 && (
 					<div className="preview-more">
-						... и ещё {files.length - 10} файлов
+						... и ещё {sortedFiles.length - 15} файлов
 					</div>
 				)}
 			</div>

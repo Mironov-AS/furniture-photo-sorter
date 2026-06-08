@@ -1,7 +1,6 @@
 from models import Session, ViewType, UploadedFile
 from utils.storage import storage
 from typing import Dict, List
-import os
 import zipfile
 from pathlib import Path
 
@@ -11,21 +10,21 @@ def sort_and_rename(
     files: List[UploadedFile]
 ) -> Dict[str, Dict[str, str]]:
     """
-    Сортирует файлы по типам видов и генерирует новые имена.
+    Сортирует файлы по типам видов в порядке шаблона и генерирует новые имена.
     
     Returns:
-        Dict с fileId -> {oldName, newName, viewType}
+        Dict с fileId -> {oldName, newName, viewType, sortOrder}
     """
     # Группируем файлы по типам видов
-    grouped: Dict[str, List[str]] = {}  # viewType -> [fileIds]
+    grouped: Dict[str, List[str]] = {}
     
     for file in files:
-        if file.viewType and file.viewType != "Неопределённая":
-            if file.viewType not in grouped:
-                grouped[file.viewType] = []
-            grouped[file.viewType].append(file.id)
+        view_type = file.viewType or "Без типа"
+        if view_type not in grouped:
+            grouped[view_type] = []
+        grouped[view_type].append(file.id)
     
-    # Сортируем типы видов по порядку из настроек
+    # Получаем порядок видов из шаблона
     sorted_view_types = sorted(
         session.settings.viewTypes,
         key=lambda vt: vt.order
@@ -34,7 +33,9 @@ def sort_and_rename(
     # Формируем результат
     result: Dict[str, Dict[str, str]] = {}
     counter: Dict[str, int] = {}
+    sort_order = 0
     
+    # Сначала проходим по типам в порядке шаблона
     for view_type in sorted_view_types:
         file_ids = grouped.get(view_type.name, [])
         counter[view_type.name] = 1
@@ -44,14 +45,12 @@ def sort_and_rename(
             if not file:
                 continue
             
-            # Генерируем номер
+            sort_order += 1
             num = counter[view_type.name]
             counter[view_type.name] += 1
             
-            # Получаем расширение
             ext = Path(file.originalName).suffix.lower()
             
-            # Формируем новое имя
             new_name = _generate_filename(
                 article=session.settings.article if session.settings.includeArticle else "",
                 number=num,
@@ -63,17 +62,21 @@ def sort_and_rename(
             result[file_id] = {
                 "oldName": file.originalName,
                 "newName": new_name,
-                "viewType": view_type.name
+                "viewType": view_type.name,
+                "sortOrder": sort_order
             }
     
-    # Добавляем файлы без типа (без переименования)
+    # Добавляем файлы без типа в конец
     for file in files:
         if not file.viewType or file.viewType == "Неопределённая":
             if file.id not in result:
+                sort_order += 1
+                ext = Path(file.originalName).suffix.lower()
                 result[file.id] = {
                     "oldName": file.originalName,
-                    "newName": file.originalName,
-                    "viewType": "Без типа"
+                    "newName": f"{file.originalName}",
+                    "viewType": "Без типа",
+                    "sortOrder": sort_order
                 }
     
     return result
@@ -87,14 +90,12 @@ def _generate_filename(
     extension: str
 ) -> str:
     """Генерирует имя файла по шаблону"""
-    # Номер в формате 01, 02, ...
     num_str = f"{number:02d}"
     
-    # Тип вида (очищаем от скобок и заменяем пробелы)
+    # Очищаем тип вида
     view_type_clean = view_type.replace("(", "").replace(")", "").strip()
     view_type_slug = view_type_clean.replace(" ", separator)
     
-    # Собираем имя
     parts = []
     
     if article:
@@ -109,7 +110,7 @@ def _generate_filename(
 def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]) -> str:
     """
     Создаёт ZIP архив с отсортированными и переименованными файлами.
-    Файлы группируются по папкам с типом вида.
+    Все файлы в одной папке, в порядке шаблона.
     
     Returns:
         Путь к созданному ZIP файлу.
@@ -122,13 +123,18 @@ def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]
     
     zip_path = output_dir / f"{session.id}.zip"
     
+    # Сортируем по sortOrder
+    sorted_mappings = sorted(
+        file_mapping.items(),
+        key=lambda x: x[1].get("sortOrder", 0)
+    )
+    
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
-        for file_id, mapping in file_mapping.items():
+        for file_id, mapping in sorted_mappings:
             file_path = storage.get_file_path(session.id, mapping["oldName"])
             
             if file_path and file_path.exists():
-                # Создаём папку по типу вида
-                folder_name = mapping["viewType"]
-                zipf.write(file_path, f"{folder_name}/{mapping['newName']}")
+                # Все файлы в одной папке
+                zipf.write(file_path, mapping["newName"])
     
     return str(zip_path)

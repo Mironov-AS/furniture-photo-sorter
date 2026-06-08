@@ -103,6 +103,18 @@ export async function batchUpdateClassifications(
 	});
 }
 
+// Files API
+export async function updateFile(
+	sessionId: string,
+	fileId: string,
+	viewType: string,
+	order?: number
+): Promise<void> {
+	await api.put(`/files/${sessionId}/${fileId}`, null, {
+		params: { view_type: viewType, order: order || 0 },
+	});
+}
+
 // Process API
 export async function processSession(sessionId: string): Promise<{
 	sessionId: string;
