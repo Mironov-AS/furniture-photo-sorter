@@ -1,12 +1,14 @@
 """
 Анализ фотографий мягкой мебели для определения ракурса съёмки.
-Комбинирует OpenCV анализ + YandexGPT для интеллектуальной классификации.
+Использует OpenCV + OpenRouter Vision AI для точной классификации.
 """
 import cv2
 import numpy as np
 import httpx
 import json
 import asyncio
+import base64
+import os
 from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass
 from config import get_settings
@@ -18,66 +20,180 @@ class ImageFeatures:
     aspect_ratio: float
     object_width_ratio: float
     object_height_ratio: float
-    object_center_x: float  # 0-1, где 0.5 = центр
+    object_center_x: float
     object_center_y: float
-    symmetry_score: float  # 0-1
-    edge_direction: str    # 'vertical', 'horizontal', 'mixed'
-    brightness_distribution: str  # 'uniform', 'darker_bottom', 'darker_top'
-    dominant_colors: List[tuple]  # список (count, (r,g,b))
+    symmetry_score: float
+    edge_direction: str
+    brightness_distribution: str
+    dominant_colors: List[tuple]
 
 
 class FurnitureViewClassifier:
     """
     Классификатор ракурсов мягкой мебели.
-    Использует OpenCV для извлечения признаков и YandexGPT для классификации.
+    Использует OpenRouter Vision API для точной классификации.
+    Fallback на OpenCV + YandexGPT если Vision недоступен.
     """
     
     def __init__(self):
         self.settings = get_settings()
-        self.api_key = self.settings.yandex_art_api_key
-        self.analysis_size = (640, 480)
+        self.openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
+        self.yandex_key = self.settings.yandex_art_api_key
         
     def analyze(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
         """Анализирует изображение и определяет тип ракурса."""
         try:
-            # 1. OpenCV анализ - извлекаем признаки
-            img = cv2.imread(image_path)
-            if img is None:
-                return self._fallback(view_types, "Не удалось прочитать изображение")
+            # 1. Пробуем OpenRouter Vision
+            if self.openrouter_key:
+                result = self._classify_with_vision(image_path, view_types)
+                if result:
+                    print(f"[Vision] {result['viewType']} ({result['confidence']}%)")
+                    return result
             
-            features = self._extract_features(img)
-            
-            # 2. Генерируем текстовое описание
-            description = self._generate_description(features)
-            
-            # 3. Отправляем в YandexGPT для классификации
-            view_type, confidence = self._classify_with_gpt(description, view_types)
-            
-            print(f"[CV+GPT] features: ratio={features.aspect_ratio:.2f}, "
-                  f"symmetry={features.symmetry_score:.2f}, "
-                  f"position=({features.object_center_x:.1f}, {features.object_center_y:.1f})")
-            print(f"[CV+GPT] description: {description}")
-            print(f"[CV+GPT] result: {view_type} ({confidence}%)")
-            
-            return {
-                "viewType": view_type,
-                "confidence": confidence,
-                "reasoning": f"Анализ: {description}",
-                "_features": {
-                    "aspect_ratio": round(features.aspect_ratio, 2),
-                    "symmetry": round(features.symmetry_score, 2),
-                    "position": f"({round(features.object_center_x, 1)}, {round(features.object_center_y, 1)})",
-                    "edge_direction": features.edge_direction
-                }
-            }
+            # 2. Fallback на OpenCV + YandexGPT
+            return self._analyze_opencv(image_path, view_types)
             
         except Exception as e:
-            print(f"[CV+GPT] Error: {e}")
+            print(f"[Classifier] Error: {e}")
             return self._fallback(view_types, str(e))
     
-    def classify_furniture_view(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
-        """Алиас для analyze() для обратной совместимости с classifier.py"""
-        return self.analyze(image_path, view_types)
+    def _classify_with_vision(self, image_path: str, view_types: List[str]) -> Optional[Dict[str, Any]]:
+        """Классифицирует через OpenRouter Vision API"""
+        
+        view_types_str = ", ".join(view_types)
+        
+        # Читаем изображение и кодируем в base64
+        with open(image_path, "rb") as f:
+            img_b64 = base64.b64encode(f.read()).decode()
+        
+        # Полный base64
+        img_data = f"data:image/jpeg;base64,{img_b64}"
+        
+        prompt = f"""Classify this sofa photo view angle.
+Types: {view_types_str}
+
+RULES:
+- Прямой вид: front view, both armrests equal, symmetrical
+- Угловой вид: corner angle, one armrest larger/closer
+- Вид сверху: top-down like floor plan
+- Вид сбоку: side only, no front visible
+- Вид сзади: back only
+
+If both armrests visible and same size = Прямой вид
+If one armrest larger = Угловой вид
+If only long side visible = Вид сбоку
+
+JSON only: {{"viewType": "type", "confidence": 0-100}}"""
+        
+        try:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            result = loop.run_until_complete(
+                self._call_openrouter_vision(prompt, img_data, view_types)
+            )
+            loop.close()
+            return result
+        except Exception as e:
+            print(f"[Vision] OpenRouter error: {e}")
+            return None
+    
+    async def _call_openrouter_vision(
+        self, 
+        prompt: str, 
+        image_data: str,
+        view_types: List[str]
+    ) -> Optional[Dict[str, Any]]:
+        """Вызывает OpenRouter API с vision"""
+        
+        headers = {
+            "Authorization": f"Bearer {self.openrouter_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://furniture-sorter.example.com",
+            "X-Title": "Furniture Sorter"
+        }
+        
+        payload = {
+            "model": "openai/gpt-4o-mini",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": image_data}}
+                    ]
+                }
+            ],
+            "max_tokens": 100,
+            "temperature": 0.1
+        }
+        
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            resp = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers=headers,
+                json=payload
+            )
+            
+            if resp.status_code != 200:
+                print(f"[Vision] HTTP {resp.status_code}: {resp.text[:200]}")
+                return None
+            
+            data = resp.json()
+            content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+            
+            # Парсим JSON
+            try:
+                result = json.loads(content)
+                view_type = result.get("viewType", "")
+                confidence = result.get("confidence", 50)
+                
+                # Проверяем что тип есть в списке
+                matching = next((vt for vt in view_types if vt.lower() in view_type.lower()), None)
+                if matching:
+                    return {
+                        "viewType": matching,
+                        "confidence": confidence,
+                        "reasoning": f"Vision AI: {content[:100]}"
+                    }
+            except json.JSONDecodeError:
+                # Ищем тип в тексте
+                for vt in view_types:
+                    if vt.lower() in content.lower():
+                        return {
+                            "viewType": vt,
+                            "confidence": 70,
+                            "reasoning": f"Vision AI определил: {content[:100]}"
+                        }
+        
+        return None
+    
+    def _analyze_opencv(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
+        """Fallback на OpenCV + YandexGPT"""
+        
+        img = cv2.imread(image_path)
+        if img is None:
+            return self._fallback(view_types, "Не удалось прочитать изображение")
+        
+        features = self._extract_features(img)
+        description = self._generate_description(features)
+        
+        # Пытаемся использовать YandexGPT
+        view_type, confidence = self._classify_with_yandex(description, view_types)
+        
+        print(f"[CV+YGPT] features: ratio={features.aspect_ratio:.2f}, "
+              f"sym={features.symmetry_score:.2f}, edges={features.edge_direction}")
+        print(f"[CV+YGPT] → {view_type} ({confidence}%)")
+        
+        return {
+            "viewType": view_type,
+            "confidence": confidence,
+            "reasoning": f"Анализ: {description}",
+            "_features": {
+                "aspect_ratio": round(features.aspect_ratio, 2),
+                "symmetry": round(features.symmetry_score, 2),
+                "edge_direction": features.edge_direction
+            }
+        }
     
     def _extract_features(self, img: np.ndarray) -> ImageFeatures:
         """Извлекает признаки изображения через OpenCV"""
@@ -85,10 +201,9 @@ class FurnitureViewClassifier:
         height, width = img.shape[:2]
         aspect_ratio = width / height
         
-        # Grayscale для анализа
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         
-        # 1. Находим объект (мебель) через пороговое разделение
+        # Находим объект
         blurred = cv2.GaussianBlur(gray, (21, 21), 0)
         _, thresh = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
         contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -104,17 +219,9 @@ class FurnitureViewClassifier:
         obj_center_x = (x + w // 2) / width
         obj_center_y = (y + h // 2) / height
         
-        # 2. Анализ симметрии
         symmetry_score = self._analyze_symmetry(gray, width, height)
-        
-        # 3. Анализ направления линий
         edge_direction = self._analyze_edges(img)
-        
-        # 4. Анализ распределения яркости
         brightness = self._analyze_brightness(gray, height)
-        
-        # 5. Доминирующие цвета
-        colors = self._get_dominant_colors(img)
         
         return ImageFeatures(
             aspect_ratio=aspect_ratio,
@@ -125,7 +232,7 @@ class FurnitureViewClassifier:
             symmetry_score=symmetry_score,
             edge_direction=edge_direction,
             brightness_distribution=brightness,
-            dominant_colors=colors
+            dominant_colors=[]
         )
     
     def _analyze_symmetry(self, gray: np.ndarray, width: int, height: int) -> float:
@@ -136,7 +243,7 @@ class FurnitureViewClassifier:
         left_resized = cv2.resize(left, (100, 100))
         right_resized = cv2.resize(right, (100, 100))
         diff = np.mean(np.abs(left_resized.astype(float) - right_resized.astype(float)))
-        return max(0, min(1, 1 - diff / 128.0))
+        return float(max(0, min(1, 1 - diff / 128.0)))
     
     def _analyze_edges(self, img: np.ndarray) -> str:
         """Определяет направление доминирующих линий"""
@@ -147,7 +254,7 @@ class FurnitureViewClassifier:
         if lines is None or len(lines) < 5:
             sobelx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=5)
             sobely = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=5)
-            var_x, var_y = np.var(sobelx), np.var(sobely)
+            var_x, var_y = float(np.var(sobelx)), float(np.var(sobely))
             if var_x > var_y * 1.5:
                 return 'horizontal'
             elif var_y > var_x * 1.5:
@@ -182,105 +289,75 @@ class FurnitureViewClassifier:
             return 'darker_top'
         return 'darker_bottom'
     
-    def _get_dominant_colors(self, img: np.ndarray) -> List[tuple]:
-        """Получает доминирующие цвета"""
-        resized = cv2.resize(img, (50, 50))
-        pixels = resized.reshape(-1, 3)
-        pixels = pixels.astype(np.float32)
-        
-        criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 1.0)
-        _, labels, centers = cv2.kmeans(pixels, 5, None, criteria, 10, cv2.KMEANS_RANDOM_CENTERS)
-        
-        counts = np.bincount(labels.flatten())
-        colors = [(int(counts[i]), tuple(map(int, centers[i]))) for i in range(len(counts))]
-        colors.sort(reverse=True)
-        return colors[:3]
-    
     def _generate_description(self, features: ImageFeatures) -> str:
         """Генерирует текстовое описание для GPT"""
         
-        # Формируем описание
         parts = []
         
-        # Соотношение сторон
         if features.aspect_ratio > 1.5:
-            parts.append("горизонтальное широкоформатное изображение")
+            parts.append("горизонтальное широкоформатное")
         elif features.aspect_ratio < 0.7:
-            parts.append("вертикальное изображение")
+            parts.append("вертикальное")
         else:
-            parts.append("квадратное/стандартное изображение")
+            parts.append("квадратное/стандартное")
         
-        # Симметрия
         if features.symmetry_score > 0.6:
             parts.append("симметричная композиция")
         elif features.symmetry_score < 0.3:
             parts.append("асимметричная композиция")
+        else:
+            parts.append("частично симметричная")
         
-        # Позиция объекта
-        if abs(features.object_center_x - 0.5) < 0.15:
+        if abs(features.object_center_x - 0.5) < 0.1:
             parts.append("объект в центре")
         elif features.object_center_x < 0.4:
-            parts.append("объект смещён влево")
-        elif features.object_center_x > 0.6:
-            parts.append("объект смещён вправо")
+            parts.append("объект слева")
+        else:
+            parts.append("объект справа")
         
-        # Размер объекта
-        if features.object_width_ratio > 0.7:
-            parts.append("объект занимает большую часть кадра")
-        elif features.object_width_ratio < 0.4:
-            parts.append("объект занимает малую часть кадра")
-        
-        # Направление линий
         if features.edge_direction == 'vertical':
-            parts.append("преобладают вертикальные линии")
+            parts.append("вертикальные линии")
         elif features.edge_direction == 'horizontal':
-            parts.append("преобладают горизонтальные линии")
+            parts.append("горизонтальные линии")
         
         return "; ".join(parts)
     
-    def _classify_with_gpt(self, description: str, view_types: List[str]) -> Tuple[str, float]:
-        """Классифицирует ракурс с помощью YandexGPT"""
+    def _classify_with_yandex(self, description: str, view_types: List[str]) -> Tuple[str, float]:
+        """Классифицирует через YandexGPT"""
         
         view_types_str = ", ".join(view_types)
         
-        prompt = f"""Проанализируй описание фотографии мягкой мебели (дивана/кресла) и определи ракурс съёмки.
-
+        prompt = f"""Фото мягкой мебели. Определи ракурс.
 Доступные типы: {view_types_str}
+Описание: {description}
 
-Описание изображения: {description}
+Правила:
+- Прямой вид: симметричная, центр
+- Угловой вид: асимметричная или частично симметричная
+- Вид сбоку: вертикальные линии, объект смещён
 
-Правила определения:
-- Прямой вид: симметричная композиция, объект в центре, горизонтальные линии
-- Угловой вид: асимметричная композиция, объект смещён, угловая перспектива
-- Вид сверху: объект сверху, вид на поверхность
-- Вид сбоку (слева): объект смещён вправо, видна левая боковая сторона
-- Вид сбоку (справа): объект смещён влево, видна правая боковая сторона
-- Вид сзади: объект в центре, вертикальные линии спинки
-
-Ответь ТОЛЬКО в формате JSON:
-{{"viewType": "Название типа", "confidence": 0-100}}
+Ответ JSON:
+{{"viewType": "Название", "confidence": 0-100}}
 """
         
         try:
-            # Синхронный вызов GPT
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-            result = loop.run_until_complete(self._call_gpt(prompt))
+            result = loop.run_until_complete(self._call_yandex(prompt))
             loop.close()
             
             if result:
                 return result['viewType'], result['confidence']
-            
         except Exception as e:
-            print(f"[GPT] Error: {e}")
+            print(f"[Yandex] Error: {e}")
         
-        # Fallback на правила OpenCV
-        return self._opencl_fallback(description, view_types)
+        return self._simple_fallback(description, view_types)
     
-    async def _call_gpt(self, prompt: str) -> Optional[Dict]:
+    async def _call_yandex(self, prompt: str) -> Optional[Dict[str, Any]]:
         """Вызывает YandexGPT API"""
+        
         headers = {
-            "Authorization": f"Api-Key {self.api_key}",
+            "Authorization": f"Api-Key {self.yandex_key}",
             "Content-Type": "application/json"
         }
         
@@ -292,13 +369,12 @@ class FurnitureViewClassifier:
                 "maxTokens": 50
             },
             "messages": [
-                {"role": "system", "text": "Ты классификатор фото мебели. Отвечай ТОЛЬКО валидным JSON."},
+                {"role": "system", "text": "Отвечай ТОЛЬКО JSON."},
                 {"role": "user", "text": prompt}
             ]
         }
         
         async with httpx.AsyncClient(timeout=60.0) as client:
-            # Запускаем операцию
             resp = await client.post(
                 "https://llm.api.cloud.yandex.net/foundationModels/v1/completionAsync",
                 headers=headers,
@@ -314,68 +390,41 @@ class FurnitureViewClassifier:
             if not op_id:
                 return None
             
-            # Ждём результат (до 30 секунд)
             for _ in range(10):
                 await asyncio.sleep(3)
                 status = await client.get(
                     f"https://operation.api.cloud.yandex.net/operations/{op_id}",
                     headers=headers
                 )
-                status_data = status.json()
+                data = status.json()
                 
-                if status_data.get("done", False):
-                    response = status_data.get("response", {})
-                    alternatives = response.get("alternatives", [])
-                    
+                if data.get("done"):
+                    alternatives = data.get("response", {}).get("alternatives", [])
                     if alternatives:
                         text = alternatives[0].get("message", {}).get("text", "")
-                        return self._parse_gpt_response(text)
-                    
+                        try:
+                            return json.loads(text)
+                        except:
+                            pass
                     break
         
         return None
     
-    def _parse_gpt_response(self, text: str) -> Optional[Dict]:
-        """Парсит ответ GPT в JSON"""
-        try:
-            import re
-            # Ищем JSON в тексте
-            match = re.search(r'\{[^{}]*\}', text, re.DOTALL)
-            if match:
-                return json.loads(match.group())
-        except:
-            pass
-        return None
-    
-    def _opencl_fallback(self, description: str, view_types: List[str]) -> Tuple[str, float]:
-        """Fallback на правила OpenCV если GPT не сработал"""
+    def _simple_fallback(self, description: str, view_types: List[str]) -> Tuple[str, float]:
+        """Простой fallback на основе правил"""
         
-        description_lower = description.lower()
+        desc = description.lower()
         
-        # Анализируем описание
-        if "асимметричная" in description_lower and "смещён" in description_lower:
-            if "влево" in description_lower:
-                if "Вид сбоку (справа)" in view_types:
-                    return ("Вид сбоку (справа)", 75)
-            if "вправо" in description_lower:
-                if "Вид сбоку (слева)" in view_types:
-                    return ("Вид сбоку (слева)", 75)
-            if "Угловой вид" in view_types:
-                return ("Угловой вид", 70)
+        if "асимметричная" in desc:
+            if "слева" in desc:
+                return ("Вид сбоку (справа)", 65)
+            elif "справа" in desc:
+                return ("Вид сбоку (слева)", 65)
+            return ("Угловой вид", 60)
         
-        if "симметричная" in description_lower and "центр" in description_lower:
-            if "Прямой вид" in view_types:
-                return ("Прямой вид", 80)
+        if "вертикальные линии" in desc and "симметричная" in desc:
+            return ("Прямой вид", 70)
         
-        if "вертикальный" in description_lower:
-            if "Вид сзади" in view_types:
-                return ("Вид сзади", 65)
-        
-        if "малую часть" in description_lower:
-            if "Угловой вид" in view_types:
-                return ("Угловой вид", 65)
-        
-        # Default
         return (view_types[0] if view_types else "Прямой вид", 55)
     
     def _fallback(self, view_types: List[str], reason: str) -> Dict[str, Any]:
@@ -383,13 +432,17 @@ class FurnitureViewClassifier:
         return {
             "viewType": view_types[0] if view_types else "Прямой вид",
             "confidence": 20,
-            "reasoning": f"Ошибка анализа: {reason}"
+            "reasoning": f"Ошибка: {reason}"
         }
+    
+    # Алиас для обратной совместимости
+    def classify_furniture_view(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
+        return self.analyze(image_path, view_types)
 
 
 # Глобальный экземпляр
 furniture_classifier = FurnitureViewClassifier()
 
-# Для обратной совместимости
+# Алиасы
 yandex_art_client = furniture_classifier
 yandex_vision_client = furniture_classifier

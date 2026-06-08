@@ -1,6 +1,6 @@
 {
-  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 3 issue(s) must be fixed:\n  L185: Type \"float | floating[Any]\" is not assignable to return type \"float\"\n    Type \"float | floating[Any]\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  L248: Type \"floating[Any] | int\" is not assignable to return type \"float\"\n    Type \"floating[Any] | int\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  Import \"cv2\" could not be resolved",
-  "sessionId": "lens-mq58j0wd-2bf46285",
-  "projectSeqStart": 57,
-  "projectSeqEnd": 58
+  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 4 issue(s) must be fixed:\n  L139: Type \"floating[Any] | int\" is not assignable to return type \"float\"\n    Type \"floating[Any] | int\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  L192: No overloads for \"kmeans\" match the provided arguments\n  L192: Argument of type \"None\" cannot be assigned to parameter \"bestLabels\" of type \"MatLike\" in function \"kmeans\"\n    Type \"None\" is not assignable to type \"MatLike\"\n      \"None\" is not assignable to \"Mat\"\n      \"None\" is not assignable to \"ndarray[Any, dtype[integer[Any] | floating[Any]]]\"\n  Import \"cv2\" could not be resolved",
+  "sessionId": "lens-mq5973pw-8eb0df8f",
+  "projectSeqStart": 59,
+  "projectSeqEnd": 60
 }
