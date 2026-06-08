@@ -68,3 +68,5 @@
 {"ts":"2026-06-08T12:58:36.222Z","phase":"reverse_deps_cache","filePath":"/home/user/backend/services/yandex_art.py","metadata":{"action":"merge_neighbors","depth":1,"neighborCount":0,"neighbors":[]}}
 {"ts":"2026-06-08T12:58:36.222Z","phase":"neighbors_computed","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"totalNeighborCount":0,"importerCount":0,"callerCount":0,"referenceCount":0,"riskFlags":[],"metadata":{"neighbors":[]}}
 {"ts":"2026-06-08T12:58:36.223Z","phase":"cascade_result","filePath":"/home/user/backend/services/yandex_art.py","neighborCount":0,"diagnosticCount":0,"metadata":{"filesWithErrors":0,"hasOutput":false,"noNeighbors":true,"noErrors":false,"neighbors":[]}}
+{"ts":"2026-06-08T13:07:26.163Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}
+{"ts":"2026-06-08T13:09:29.742Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}

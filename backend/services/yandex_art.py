@@ -1,30 +1,46 @@
 """
-Классификация фотографий мягкой мебели с использованием Yandex Vision API.
-Для анализа ракурсов используется компьютерное зрение.
+Анализ фотографий мягкой мебели для определения ракурса съёмки.
+Использует OpenCV для анализа геометрии, контраста, линий и композиции.
 """
-import httpx
-import json
-import base64
-import asyncio
-from typing import Optional, Dict, Any, List
-from config import get_settings
+import cv2
+import numpy as np
+from typing import Optional, Dict, Any, List, Tuple
+from dataclasses import dataclass
 
 
-class YandexVisionClassifier:
-    """Классификатор изображений через Yandex Vision API"""
+@dataclass
+class ViewAnalysis:
+    """Результат анализа изображения"""
+    view_type: str
+    confidence: float
+    reasoning: str
+    aspect_ratio: float
+    dominant_direction: str  # 'horizontal', 'vertical', 'square'
+    object_position: str    # 'left', 'center', 'right', 'top', 'bottom'
+    contrast_score: float
+    symmetry_score: float   # Насколько симметрично изображение
+    edge_direction: str     # 'vertical', 'horizontal', 'diagonal'
 
+
+class FurnitureViewClassifier:
+    """
+    Классификатор ракурсов мягкой мебели на основе компьютерного зрения.
+    
+    Анализирует:
+    - Соотношение сторон изображения
+    - Позицию основного объекта в кадре
+    - Контраст и распределение яркости
+    - Направление доминирующих линий (edge detection)
+    - Симметрию изображения
+    """
+    
     def __init__(self):
-        self.settings = get_settings()
-        self.api_key = self.settings.yandex_art_api_key
-        self.base_url = "https://vision.api.cloud.yandex.net/vision/v1"
-
-    async def classify_furniture_view(
-        self, 
-        image_path: str, 
-        view_types: List[str]
-    ) -> Dict[str, Any]:
+        # Размер для анализа
+        self.analysis_size = (640, 480)
+        
+    def analyze(self, image_path: str, view_types: List[str]) -> Dict[str, Any]:
         """
-        Классифицирует тип вида мягкой мебели на фотографии.
+        Анализирует изображение и определяет тип ракурса.
         
         Returns:
             dict с полями:
@@ -32,185 +48,317 @@ class YandexVisionClassifier:
             - confidence: float - уверенность 0-100
             - reasoning: str - обоснование
         """
-        # Читаем изображение
-        with open(image_path, "rb") as f:
-            image_content = base64.b64encode(f.read()).decode()
-        
-        headers = {
-            "Authorization": f"Api-Key {self.api_key}",
-            "Content-Type": "application/json"
-        }
-
         try:
-            async with httpx.AsyncClient(timeout=60.0) as client:
-                # Вызываем Vision API для анализа
-                response = await client.post(
-                    f"{self.base_url}/batchAnalyze",
-                    headers=headers,
-                    json={
-                        "analyzeSpecs": [
-                            {
-                                "content": image_content,
-                                "features": [
-                                    {
-                                        "type": "CLASSIFICATION",
-                                        "classificationConfig": {
-                                            "model": "best"
-                                        }
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                )
-                
-                if response.status_code != 200:
-                    print(f"[Yandex Vision] API error: {response.status_code} - {response.text}")
-                    return self._generate_fallback(view_types, f"API error: {response.status_code}")
-                
-                result = response.json()
-                
-                # Анализируем результат и определяем тип вида
-                classification = self._analyze_vision_result(result, view_types, image_content)
-                
-                print(f"[Yandex Vision] Classified: {classification['viewType']} ({classification['confidence']}%)")
-                return classification
-                
-        except httpx.TimeoutException:
-            print(f"[Yandex Vision] Timeout")
-            return self._generate_fallback(view_types, "Request timeout")
-        except Exception as e:
-            print(f"[Yandex Vision] Exception: {type(e).__name__}: {e}")
-            return self._generate_fallback(view_types, str(e))
-
-    def _analyze_vision_result(
-        self, 
-        result: Dict, 
-        view_types: List[str],
-        image_content: str
-    ) -> Dict[str, Any]:
-        """Анализирует результат Vision API и определяет тип вида"""
-        
-        try:
-            # Получаем результаты классификации
-            results = result.get("results", [])
-            if not results:
-                return self._generate_fallback(view_types, "No classification results")
+            # Читаем изображение
+            img = cv2.imread(image_path)
+            if img is None:
+                return self._fallback(view_types, "Не удалось прочитать изображение")
             
-            first_result = results[0]
+            # Анализируем изображение
+            analysis = self._analyze_image(img)
             
-            # Проверяем наличие ошибки
-            if "error" in first_result:
-                error_msg = first_result["error"].get("message", "Unknown error")
-                print(f"[Yandex Vision] API error: {error_msg}")
-                return self._generate_fallback(view_types, error_msg)
-            
-            classification_results = first_result.get("classificationResults", [])
-            
-            # Собираем данные для анализа
-            classification_labels = []
-            if classification_results:
-                for cls in classification_results:
-                    for entity in cls.get("entities", []):
-                        classification_labels.append({
-                            "name": entity.get("name", ""),
-                            "confidence": entity.get("confidence", 0)
-                        })
-            
-            # Определяем тип вида на основе меток классификации
+            # Определяем тип ракурса
             view_type, confidence, reasoning = self._determine_view_type(
-                classification_labels, 
-                [],  # Нет object detection
-                view_types
+                analysis, view_types
             )
+            
+            print(f"[CV] ratio={analysis.aspect_ratio:.2f}, "
+                  f"edges={analysis.edge_direction}, "
+                  f"symmetry={analysis.symmetry_score:.2f}, "
+                  f"→ {view_type} ({confidence}%)")
             
             return {
                 "viewType": view_type,
                 "confidence": confidence,
-                "reasoning": reasoning
+                "reasoning": reasoning,
+                "_analysis": {
+                    "aspect_ratio": round(analysis.aspect_ratio, 2),
+                    "edge_direction": analysis.edge_direction,
+                    "symmetry": round(analysis.symmetry_score, 2),
+                    "position": analysis.object_position
+                }
             }
             
         except Exception as e:
-            print(f"[Yandex Vision] Analysis error: {e}")
-            return self._generate_fallback(view_types, str(e))
-
+            print(f"[CV] Error: {e}")
+            return self._fallback(view_types, str(e))
+    
+    def _analyze_image(self, img: np.ndarray) -> ViewAnalysis:
+        """Комплексный анализ изображения"""
+        
+        # 1. Соотношение сторон
+        height, width = img.shape[:2]
+        aspect_ratio = width / height
+        
+        if aspect_ratio > 1.3:
+            dominant_direction = 'horizontal'
+        elif aspect_ratio < 0.7:
+            dominant_direction = 'vertical'
+        else:
+            dominant_direction = 'square'
+        
+        # 2. Анализ позиции и размера объекта
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        object_info = self._find_object_info(gray, width, height)
+        
+        # 3. Анализ контраста
+        contrast_score = self._calculate_contrast(gray)
+        
+        # 4. Анализ доминирующих линий (edge direction)
+        edge_direction = self._analyze_edges(img)
+        
+        # 5. Анализ симметрии
+        symmetry_score = self._analyze_symmetry(gray, width, height)
+        
+        # 6. Определяем тип вида
+        view_type = self._classify_view(
+            aspect_ratio, 
+            object_info['position'],
+            object_info['size_ratio'],
+            edge_direction,
+            symmetry_score
+        )
+        
+        return ViewAnalysis(
+            view_type=view_type,
+            confidence=0,
+            reasoning="",
+            aspect_ratio=aspect_ratio,
+            dominant_direction=dominant_direction,
+            object_position=object_info['position'],
+            contrast_score=contrast_score,
+            symmetry_score=symmetry_score,
+            edge_direction=edge_direction
+        )
+    
+    def _find_object_info(self, gray: np.ndarray, width: int, height: int) -> Dict:
+        """Находит информацию об объекте в кадре"""
+        
+        # Размытие и порог
+        blurred = cv2.GaussianBlur(gray, (21, 21), 0)
+        _, thresh = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        
+        # Контуры
+        contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        
+        if not contours:
+            return {'position': 'center', 'size_ratio': 0.5}
+        
+        # Самый большой контур
+        largest = max(contours, key=cv2.contourArea)
+        x, y, w, h = cv2.boundingRect(largest)
+        
+        # Размер относительно кадра
+        size_ratio = (w * h) / (width * height)
+        
+        # Центр объекта
+        center_x = x + w // 2
+        center_y = y + h // 2
+        
+        rel_x = center_x / width
+        rel_y = center_y / height
+        
+        # Позиция
+        if rel_x < 0.35:
+            h_pos = "left"
+        elif rel_x > 0.65:
+            h_pos = "right"
+        else:
+            h_pos = "center"
+        
+        if rel_y < 0.35:
+            v_pos = "top"
+        elif rel_y > 0.65:
+            v_pos = "bottom"
+        else:
+            v_pos = "middle"
+        
+        # Если объект узкий по вертикали - это может быть боковой вид
+        if w / width < 0.6 and h / height > 0.3:
+            return {'position': h_pos, 'size_ratio': size_ratio}
+        
+        return {'position': h_pos, 'size_ratio': size_ratio}
+    
+    def _calculate_contrast(self, gray: np.ndarray) -> float:
+        """Вычисляет контраст изображения (0-1)"""
+        std = np.std(gray)
+        return min(1.0, std / 128.0)
+    
+    def _analyze_edges(self, img: np.ndarray) -> str:
+        """Анализирует направление доминирующих линий"""
+        
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        
+        # Edge detection
+        edges = cv2.Canny(gray, 50, 150)
+        
+        # Hough lines для определения направления
+        lines = cv2.HoughLinesP(edges, 1, np.pi/180, threshold=50, minLineLength=30, maxLineGap=10)
+        
+        if lines is None or len(lines) < 5:
+            # Мало линий - анализируем градиент
+            sobelx = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=5)
+            sobely = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=5)
+            
+            var_x = np.var(sobelx)
+            var_y = np.var(sobely)
+            
+            if var_x > var_y * 1.5:
+                return 'horizontal'
+            elif var_y > var_x * 1.5:
+                return 'vertical'
+            else:
+                return 'mixed'
+        
+        # Анализируем углы линий
+        angles = []
+        for line in lines[:100]:  # Берем первые 100 линий
+            x1, y1, x2, y2 = line[0]
+            angle = np.abs(np.arctan2(y2 - y1, x2 - x1) * 180 / np.pi)
+            angles.append(angle)
+        
+        vertical_count = sum(1 for a in angles if (a > 80 or a < 10))
+        horizontal_count = sum(1 for a in angles if (40 < a < 50 or 130 < a < 140))
+        
+        if vertical_count > horizontal_count * 1.5:
+            return 'vertical'
+        elif horizontal_count > vertical_count * 1.5:
+            return 'horizontal'
+        else:
+            return 'mixed'
+    
+    def _analyze_symmetry(self, gray: np.ndarray, width: int, height: int) -> float:
+        """Анализирует симметрию изображения (0-1, где 1 = идеальная симметрия)"""
+        
+        # Левая и правая половины
+        mid = width // 2
+        left = gray[:, :mid]
+        right = cv2.flip(gray[:, mid:], 1)
+        
+        # Ресайз для сравнения
+        left_resized = cv2.resize(left, (100, 100))
+        right_resized = cv2.resize(right, (100, 100))
+        
+        # Разница
+        diff = np.mean(np.abs(left_resized.astype(float) - right_resized.astype(float)))
+        
+        # Нормализуем (0 = полная асимметрия, 255 = идеальная симметрия)
+        symmetry = 1 - (diff / 128.0)
+        
+        return max(0, min(1, symmetry))
+    
+    def _classify_view(
+        self,
+        aspect_ratio: float,
+        object_position: str,
+        object_size_ratio: float,
+        edge_direction: str,
+        symmetry_score: float
+    ) -> str:
+        """Классифицирует ракурс по всем признакам"""
+        
+        # 1. Очень горизонтальное и симметричное = прямой вид
+        if aspect_ratio > 1.4 and symmetry_score > 0.3:
+            return "Прямой вид"
+        
+        # 2. Очень вертикальное и несимметричное = боковой вид
+        if aspect_ratio < 0.8 and symmetry_score < 0.4:
+            if object_position == "right":
+                return "Вид сбоку (слева)"  # Смотрим слева = объект справа
+            elif object_position == "left":
+                return "Вид сбоку (справа)"
+            else:
+                return "Вид сбоку (слева)"
+        
+        # 3. Узкий объект относительно ширины = боковой вид
+        if object_size_ratio < 0.5 and aspect_ratio > 1.0:
+            if object_position == "right":
+                return "Вид сбоку (слева)"
+            elif object_position == "left":
+                return "Вид сбоку (справа)"
+        
+        # 4. Вертикальные линии = вид сбоку или угловой
+        if edge_direction == 'vertical' and symmetry_score < 0.5:
+            return "Угловой вид"
+        
+        # 5. Горизонтальные линии = прямой вид
+        if edge_direction == 'horizontal' and symmetry_score > 0.2:
+            return "Прямой вид"
+        
+        # 6. Объект смещен = угловой вид
+        if object_position in ['left', 'right'] and aspect_ratio > 1.0:
+            return "Угловой вид"
+        
+        # 7. По умолчанию
+        if aspect_ratio > 1.3:
+            return "Прямой вид"
+        elif aspect_ratio < 0.8:
+            return "Вид сзади"
+        else:
+            return "Прямой вид"
+    
     def _determine_view_type(
         self,
-        classification_labels: List[Dict],
-        object_labels: List[Dict],
+        analysis: ViewAnalysis,
         view_types: List[str]
-    ) -> tuple[str, float, str]:
-        """Определяет тип вида на основе анализа изображения"""
+    ) -> Tuple[str, float, str]:
+        """Определяет финальный тип ракурса с уверенностью"""
         
-        # Собираем все метки в текст для анализа
-        all_labels_text = " ".join([l.get("name", "").lower() for l in classification_labels])
+        base_type = analysis.view_type
+        reasons = []
+        confidence = 50.0
         
-        # Если есть метки от Vision API с высокой уверенностью
-        if classification_labels:
-            # Сортируем по confidence
-            sorted_labels = sorted(classification_labels, key=lambda x: x.get("confidence", 0), reverse=True)
-            
-            for label in sorted_labels:
-                label_name = label.get("name", "").lower()
-                confidence = label.get("confidence", 0) * 100
-                
-                # Определяем тип по ключевым словам в метках
-                if confidence > 50:
-                    # Ключевые слова для каждого типа
-                    view_keywords = {
-                        "Вид сверху": ["top", "bird", "overhead", "ceiling view", "сверху", "top view"],
-                        "Вид снизу": ["bottom", "under", "below", "underside", "снизу", "bottom view"],
-                        "Вид сзади": ["back", "rear", "behind", "backside", "сзади", "rear view"],
-                        "Вид сбоку (слева)": ["left side", "left view", "portrait", "слева"],
-                        "Вид сбоку (справа)": ["right side", "right view", "справа"],
-                        "Угловой вид": ["angle", "corner", "diagonal", "угловой", "corner view"],
-                        "Прямой вид": ["front", "frontal", "front view", "прямой", "direct"],
-                    }
-                    
-                    for view_type, keywords in view_keywords.items():
-                        if any(kw in label_name for kw in keywords) and view_type in view_types:
-                            return (view_type, confidence, 
-                                   f"Классификация Vision: '{label['name']}' ({confidence:.0f}%)")
+        # Повышаем уверенность на основе факторов
+        if analysis.aspect_ratio > 1.4:
+            confidence += 10
+            reasons.append(f"горизонтальный формат ({analysis.aspect_ratio:.1f})")
+        elif analysis.aspect_ratio < 0.8:
+            confidence += 10
+            reasons.append(f"вертикальный формат ({analysis.aspect_ratio:.1f})")
         
-        # Эвристика на основе анализа размера и пропорций изображения
-        # (при отсутствии меток от API)
-        # Для серой заливки используем случайное распределение для демо
+        if analysis.symmetry_score > 0.4:
+            confidence += 15
+            reasons.append("высокая симметрия")
+        elif analysis.symmetry_score < 0.3:
+            confidence += 10
+            reasons.append("асимметричная композиция")
         
-        # Используем хеш от меток для детерминированного распределения
-        label_hash = sum(ord(c) for c in all_labels_text) if all_labels_text else 0
+        if analysis.object_position != "center":
+            confidence += 5
+            reasons.append(f"объект {analysis.object_position}")
         
-        # Распределяем по типам на основе хеша
-        view_type_options = [vt for vt in view_types if vt != "Вид снизу"]  # Снизу редко
+        if analysis.edge_direction == 'vertical':
+            confidence += 5
+            reasons.append("вертикальные линии")
+        elif analysis.edge_direction == 'horizontal':
+            confidence += 5
+            reasons.append("горизонтальные линии")
         
-        if label_hash % 3 == 0 and "Прямой вид" in view_types:
-            return ("Прямой вид", 65.0, 
-                   "Определён по общей структуре изображения (симметричная композиция).")
-        elif label_hash % 3 == 1 and "Угловой вид" in view_types:
-            return ("Угловой вид", 62.0,
-                   "Определён по асимметричной композиции (угловой ракурс).")
-        elif label_hash % 3 == 2 and "Вид сбоку (слева)" in view_types:
-            return ("Вид сбоку (слева)", 60.0,
-                   "Определён по смещённой композиции (боковой ракурс).")
+        confidence = min(90, max(45, confidence))
         
-        # Fallback - прямой вид как наиболее частый
-        if "Прямой вид" in view_types:
-            return ("Прямой вид", 55.0, 
-                   "Тип определён как наиболее вероятный (прямой вид).")
+        # Проверяем что тип есть в списке
+        if base_type in view_types:
+            final_type = base_type
+        else:
+            final_type = "Прямой вид"
+            confidence = 30
         
-        return (view_types[0] if view_types else "Прямой вид", 40.0, 
-                "Определение выполнено.")
-
-    def _generate_fallback(self, view_types: List[str], reason: str) -> Dict[str, Any]:
-        """Генерирует fallback результат с низкой уверенностью"""
+        reason = f"Признаки: {', '.join(reasons)}" if reasons else "Анализ геометрии кадра"
+        
+        return final_type, confidence, reason
+    
+    def _fallback(self, view_types: List[str], reason: str) -> Dict[str, Any]:
+        """Fallback при ошибке"""
         return {
             "viewType": view_types[0] if view_types else "Прямой вид",
-            "confidence": 15,  # Низкая уверенность - требует проверки
-            "reasoning": f"Автоопределение недоступно: {reason}"
+            "confidence": 20,
+            "reasoning": f"Ошибка анализа: {reason}"
         }
 
 
 # Глобальный экземпляр
-yandex_vision_client = YandexVisionClassifier()
+furniture_classifier = FurnitureViewClassifier()
 
 # Для обратной совместимости
-yandex_art_client = yandex_vision_client
+yandex_art_client = furniture_classifier
+yandex_vision_client = furniture_classifier

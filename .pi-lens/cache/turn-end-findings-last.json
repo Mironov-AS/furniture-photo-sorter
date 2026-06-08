@@ -1,6 +1,6 @@
 {
-  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 1 issue(s) must be fixed:\n  Import \"httpx\" could not be resolved",
-  "sessionId": "lens-mq57mxjb-50181d3a",
-  "projectSeqStart": 47,
-  "projectSeqEnd": 48
+  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 2 issue(s) must be fixed:\n  L185: Type \"float | floating[Any]\" is not assignable to return type \"float\"\n    Type \"float | floating[Any]\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"\n  L248: Type \"floating[Any] | int\" is not assignable to return type \"float\"\n    Type \"floating[Any] | int\" is not assignable to type \"float\"\n      \"floating[Any]\" is not assignable to \"float\"",
+  "sessionId": "lens-mq584rmn-eea98948",
+  "projectSeqStart": 53,
+  "projectSeqEnd": 54
 }
