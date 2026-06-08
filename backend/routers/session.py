@@ -96,6 +96,20 @@ async def delete_template(template_id: str):
     return {"success": True}
 
 
+@router.put("/templates/{template_id}")
+async def update_template(template_id: str, template: Template):
+    """Обновление шаблона"""
+    templates = _load_templates()
+    
+    for i, t in enumerate(templates):
+        if t.id == template_id:
+            templates[i] = template
+            _save_templates(templates)
+            return template
+    
+    raise HTTPException(status_code=404, detail="Шаблон не найден")
+
+
 @router.post("/cleanup")
 async def cleanup_expired():
     """Очистка просроченных сессий"""

@@ -24,6 +24,8 @@ class UploadedFile(BaseModel):
     size: int
     uploadedAt: datetime
     previewUrl: str
+    viewType: str = ""
+    order: int = 0
 
 
 class ClassificationResult(BaseModel):
@@ -56,6 +58,7 @@ class Template(BaseModel):
     id: str
     name: str
     viewTypes: List[ViewType]
+    settings: ProcessingSettings = ProcessingSettings(viewTypes=[])
     createdAt: datetime
 
 

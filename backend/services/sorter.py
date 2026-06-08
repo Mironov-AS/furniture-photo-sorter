@@ -1,4 +1,4 @@
-from models import Session, ClassificationResult, ViewType, UploadedFile
+from models import Session, ViewType, UploadedFile
 from utils.storage import storage
 from typing import Dict, List
 import os
@@ -8,7 +8,6 @@ from pathlib import Path
 
 def sort_and_rename(
     session: Session,
-    classifications: List[ClassificationResult],
     files: List[UploadedFile]
 ) -> Dict[str, Dict[str, str]]:
     """
@@ -17,19 +16,14 @@ def sort_and_rename(
     Returns:
         Dict с fileId -> {oldName, newName, viewType}
     """
-    # Создаём маппинг fileId -> ClassificationResult
-    class_map = {c.fileId: c for c in classifications}
-    
     # Группируем файлы по типам видов
     grouped: Dict[str, List[str]] = {}  # viewType -> [fileIds]
     
     for file in files:
-        classification = class_map.get(file.id)
-        if classification and classification.viewType != "Неопределённая":
-            view_type = classification.viewType
-            if view_type not in grouped:
-                grouped[view_type] = []
-            grouped[view_type].append(file.id)
+        if file.viewType and file.viewType != "Неопределённая":
+            if file.viewType not in grouped:
+                grouped[file.viewType] = []
+            grouped[file.viewType].append(file.id)
     
     # Сортируем типы видов по порядку из настроек
     sorted_view_types = sorted(
@@ -72,15 +66,14 @@ def sort_and_rename(
                 "viewType": view_type.name
             }
     
-    # Добавляем неопределённые файлы (без переименования)
-    for classification in classifications:
-        if classification.viewType == "Неопределённая" and classification.fileId not in result:
-            file = next((f for f in files if f.id == classification.fileId), None)
-            if file:
-                result[classification.fileId] = {
+    # Добавляем файлы без типа (без переименования)
+    for file in files:
+        if not file.viewType or file.viewType == "Неопределённая":
+            if file.id not in result:
+                result[file.id] = {
                     "oldName": file.originalName,
                     "newName": file.originalName,
-                    "viewType": "Неопределённая"
+                    "viewType": "Без типа"
                 }
     
     return result
@@ -97,8 +90,9 @@ def _generate_filename(
     # Номер в формате 01, 02, ...
     num_str = f"{number:02d}"
     
-    # Тип вида (заменяем пробелы на разделитель)
-    view_type_slug = view_type.replace(" ", separator)
+    # Тип вида (очищаем от скобок и заменяем пробелы)
+    view_type_clean = view_type.replace("(", "").replace(")", "").strip()
+    view_type_slug = view_type_clean.replace(" ", separator)
     
     # Собираем имя
     parts = []
@@ -115,6 +109,7 @@ def _generate_filename(
 def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]) -> str:
     """
     Создаёт ZIP архив с отсортированными и переименованными файлами.
+    Файлы группируются по папкам с типом вида.
     
     Returns:
         Путь к созданному ZIP файлу.
@@ -132,7 +127,8 @@ def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]
             file_path = storage.get_file_path(session.id, mapping["oldName"])
             
             if file_path and file_path.exists():
-                # Используем новое имя для файла в архиве
-                zipf.write(file_path, mapping["newName"])
+                # Создаём папку по типу вида
+                folder_name = mapping["viewType"]
+                zipf.write(file_path, f"{folder_name}/{mapping['newName']}")
     
     return str(zip_path)

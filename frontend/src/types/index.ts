@@ -14,6 +14,8 @@ export interface UploadedFile {
 	size: number;
 	uploadedAt: string;
 	previewUrl: string;
+	viewType: string; // Тип вида, выбранный пользователем
+	order: number; // Порядковый номер
 }
 
 export interface ClassificationResult {
@@ -46,6 +48,11 @@ export interface Template {
 	id: string;
 	name: string;
 	viewTypes: ViewType[];
+	settings: {
+		article: string;
+		includeArticle: boolean;
+		separator: Separator;
+	};
 	createdAt: string;
 }
 

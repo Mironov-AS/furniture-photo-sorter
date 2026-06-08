@@ -5,27 +5,22 @@ import type {
 	ViewType,
 	Separator,
 	UploadedFile,
-	ClassificationResult,
 } from "./types";
 import {
 	createSession,
-	getSession,
 	updateSettings,
 	uploadFiles,
 	deleteFile,
-	startClassification,
-	getClassificationStatus,
-	updateClassification,
 	processSession,
 	getDownloadUrl,
 	DEFAULT_VIEW_TYPES,
 } from "./api/client";
 import Wizard from "./components/Wizard/Wizard";
 import Step1Upload from "./components/Wizard/Step1Upload";
-import Step2Order from "./components/Wizard/Step2Order";
-import Step3Naming from "./components/Wizard/Step3Naming";
-import Step4Review from "./components/Wizard/Step4Review";
-import Step5Result from "./components/Wizard/Step5Result";
+import Step2Sort from "./components/Wizard/Step2Sort";
+import Step3Classify from "./components/Wizard/Step3Classify";
+import Step4Naming from "./components/Wizard/Step4Naming";
+import Step5Export from "./components/Wizard/Step5Export";
 
 const DEFAULT_SETTINGS = {
 	viewTypes: DEFAULT_VIEW_TYPES,
@@ -38,16 +33,12 @@ function App() {
 	const [step, setStep] = useState<WizardStep>(1);
 	const [session, setSession] = useState<Session | null>(null);
 	const [files, setFiles] = useState<UploadedFile[]>([]);
-	const [classifications, setClassifications] = useState<
-		ClassificationResult[]
-	>([]);
 	const [viewTypes, setViewTypes] = useState<ViewType[]>(DEFAULT_VIEW_TYPES);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
 	const [separator, setSeparator] = useState<Separator>("_");
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [isClassifying, setIsClassifying] = useState(false);
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 	const [uploadProgress, setUploadProgress] = useState(0);
@@ -86,7 +77,14 @@ function App() {
 					setError(`Ошибки загрузки: ${result.errors.join(", ")}`);
 				}
 
-				setFiles((prev) => [...prev, ...result.uploaded]);
+				// Добавляем файлы с дефолтным типом
+				const newFiles = result.uploaded.map((f, idx) => ({
+					...f,
+					viewType: viewTypes[0]?.name || "Прямой вид",
+					order: files.length + idx + 1,
+				}));
+
+				setFiles((prev) => [...prev, ...newFiles]);
 				setUploadProgress(100);
 			} catch (err) {
 				setError("Ошибка загрузки файлов");
@@ -95,7 +93,7 @@ function App() {
 				setIsLoading(false);
 			}
 		},
-		[session],
+		[session, viewTypes, files.length],
 	);
 
 	const handleFileDelete = useCallback(
@@ -105,7 +103,6 @@ function App() {
 			try {
 				await deleteFile(session.id, fileId);
 				setFiles((prev) => prev.filter((f) => f.id !== fileId));
-				setClassifications((prev) => prev.filter((c) => c.fileId !== fileId));
 			} catch (err) {
 				setError("Ошибка удаления файла");
 				console.error(err);
@@ -114,9 +111,18 @@ function App() {
 		[session],
 	);
 
-	const handleViewTypesChange = useCallback((newViewTypes: ViewType[]) => {
-		setViewTypes(newViewTypes);
+	const handleReorder = useCallback((newOrder: UploadedFile[]) => {
+		setFiles(newOrder.map((f, idx) => ({ ...f, order: idx + 1 })));
 	}, []);
+
+	const handleFileViewTypeChange = useCallback(
+		(fileId: string, viewType: string) => {
+			setFiles((prev) =>
+				prev.map((f) => (f.id === fileId ? { ...f, viewType } : f)),
+			);
+		},
+		[],
+	);
 
 	const handleNext = useCallback(async () => {
 		if (!session) return;
@@ -131,16 +137,8 @@ function App() {
 			});
 
 			if (step === 1) {
-				// Переход к шагу 2 - запускаем классификацию
 				setStep(2);
 			} else if (step === 2) {
-				// Запускаем ИИ-классификацию
-				setIsClassifying(true);
-				setError(null);
-
-				const result = await startClassification(session.id);
-				setClassifications(result.results);
-				setIsClassifying(false);
 				setStep(3);
 			} else if (step === 3) {
 				setStep(4);
@@ -149,14 +147,13 @@ function App() {
 				setIsProcessing(true);
 				setError(null);
 
-				const result = await processSession(session.id);
+				await processSession(session.id);
 				setDownloadUrl(getDownloadUrl(session.id));
 				setIsProcessing(false);
 				setStep(5);
 			}
 		} catch (err: any) {
 			setError(err.response?.data?.detail || "Ошибка");
-			setIsClassifying(false);
 			setIsProcessing(false);
 			console.error(err);
 		}
@@ -168,30 +165,8 @@ function App() {
 		}
 	}, [step]);
 
-	const handleClassificationUpdate = useCallback(
-		async (fileId: string, viewType: string) => {
-			if (!session) return;
-
-			try {
-				await updateClassification(session.id, fileId, viewType);
-				setClassifications((prev) =>
-					prev.map((c) =>
-						c.fileId === fileId
-							? { ...c, viewType, confidence: 100, needsReview: false }
-							: c,
-					),
-				);
-			} catch (err) {
-				setError("Ошибка обновления метки");
-				console.error(err);
-			}
-		},
-		[session],
-	);
-
 	const handleRestart = useCallback(() => {
 		setFiles([]);
-		setClassifications([]);
 		setViewTypes(DEFAULT_VIEW_TYPES);
 		setArticle("");
 		setIncludeArticle(true);
@@ -206,11 +181,11 @@ function App() {
 			case 1:
 				return files.length > 0;
 			case 2:
-				return viewTypes.length > 0;
+				return files.length > 0;
 			case 3:
-				return true;
+				return files.length > 0;
 			case 4:
-				return classifications.length > 0;
+				return files.length > 0;
 			default:
 				return false;
 		}
@@ -230,33 +205,35 @@ function App() {
 				);
 			case 2:
 				return (
-					<Step2Order viewTypes={viewTypes} onChange={handleViewTypesChange} />
+					<Step2Sort
+						files={files}
+						onReorder={handleReorder}
+						onDelete={handleFileDelete}
+					/>
 				);
 			case 3:
 				return (
-					<Step3Naming
+					<Step3Classify
+						files={files}
+						viewTypes={viewTypes}
+						onFileViewTypeChange={handleFileViewTypeChange}
+					/>
+				);
+			case 4:
+				return (
+					<Step4Naming
+						files={files}
 						article={article}
 						onArticleChange={setArticle}
 						includeArticle={includeArticle}
 						onIncludeArticleChange={setIncludeArticle}
 						separator={separator}
 						onSeparatorChange={setSeparator}
-						viewTypes={viewTypes}
-					/>
-				);
-			case 4:
-				return (
-					<Step4Review
-						files={files}
-						classifications={classifications}
-						viewTypes={viewTypes}
-						onUpdateClassification={handleClassificationUpdate}
-						isClassifying={isClassifying}
 					/>
 				);
 			case 5:
 				return (
-					<Step5Result
+					<Step5Export
 						files={files}
 						downloadUrl={downloadUrl}
 						onRestart={handleRestart}
@@ -284,7 +261,7 @@ function App() {
 		<div className="app">
 			<header className="app-header">
 				<h1>📷 Сортировщик фотографий мебели</h1>
-				<p>Автоматическая классификация и именование фотографий</p>
+				<p>Ручная сортировка и именование файлов</p>
 			</header>
 
 			<main className="app-content">
@@ -309,15 +286,13 @@ function App() {
 						<button
 							className="btn btn-primary"
 							onClick={handleNext}
-							disabled={!canProceed() || isClassifying || isProcessing}
+							disabled={!canProceed() || isProcessing}
 						>
-							{isClassifying
-								? "Анализ..."
-								: isProcessing
-									? "Обработка..."
-									: step === 4
-										? "Обработать и скачать"
-										: "Далее →"}
+							{isProcessing
+								? "Обработка..."
+								: step === 4
+									? "Создать архив"
+									: "Далее →"}
 						</button>
 					</div>
 				)}

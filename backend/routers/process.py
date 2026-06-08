@@ -18,17 +18,13 @@ async def process_session(session_id: str):
     if not session.files:
         raise HTTPException(status_code=400, detail="Нет файлов для обработки")
     
-    if not session.classifications:
-        raise HTTPException(status_code=400, detail="Классификация не выполнена")
+    # Проверяем, что все файлы имеют тип вида
+    files_without_type = [f for f in session.files if not f.viewType]
     
-    # Проверяем, что все файлы классифицированы
-    unclassified = [f for f in session.files 
-                     if not any(c.fileId == f.id for c in session.classifications)]
-    
-    if unclassified:
+    if files_without_type:
         raise HTTPException(
             status_code=400, 
-            detail=f"Не классифицировано {len(unclassified)} файлов"
+            detail=f"Не указан тип для {len(files_without_type)} файлов"
         )
     
     session.isProcessing = True
@@ -38,7 +34,6 @@ async def process_session(session_id: str):
         # Сортируем и переименовываем
         file_mapping = sort_and_rename(
             session,
-            session.classifications,
             session.files
         )
         

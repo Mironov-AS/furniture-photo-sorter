@@ -6,16 +6,11 @@ import cv2
 import numpy as np
 import httpx
 import json
-import asyncio
 import base64
 import os
-import nest_asyncio
 from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass
 from config import get_settings
-
-# Разрешаем вложенные event loops для работы внутри uvicorn
-nest_asyncio.apply()
 
 
 @dataclass
@@ -341,7 +336,7 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
 """
         
         try:
-            result = asyncio.run(self._call_yandex(prompt))
+            result = self._call_yandex_sync(prompt)
             
             if result:
                 return result['viewType'], result['confidence']
@@ -350,8 +345,8 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
         
         return self._simple_fallback(description, view_types)
     
-    async def _call_yandex(self, prompt: str) -> Optional[Dict[str, Any]]:
-        """Вызывает YandexGPT API"""
+    def _call_yandex_sync(self, prompt: str) -> Optional[Dict[str, Any]]:
+        """Вызывает YandexGPT API синхронно"""
         
         headers = {
             "Authorization": f"Api-Key {self.yandex_key}",
@@ -371,8 +366,8 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
             ]
         }
         
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
+        with httpx.Client(timeout=60.0) as client:
+            resp = client.post(
                 "https://llm.api.cloud.yandex.net/foundationModels/v1/completionAsync",
                 headers=headers,
                 json=payload
@@ -387,9 +382,11 @@ JSON only: {{"viewType": "type", "confidence": 0-100}}"""
             if not op_id:
                 return None
             
+            # Ожидаем результат
+            import time
             for _ in range(10):
-                await asyncio.sleep(3)
-                status = await client.get(
+                time.sleep(3)
+                status = client.get(
                     f"https://operation.api.cloud.yandex.net/operations/{op_id}",
                     headers=headers
                 )

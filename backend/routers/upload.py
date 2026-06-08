@@ -81,25 +81,48 @@ async def list_files(session_id: str):
     }
 
 
-@router.get("/files/{session_id}/{filename}")
-async def get_file(session_id: str, filename: str):
-    """Получение файла для превью"""
+@router.put("/files/{session_id}/{file_id}")
+async def update_file(
+    session_id: str,
+    file_id: str,
+    view_type: str = "",
+    order: int = 0
+):
+    """Обновление файла (тип вида, порядок)"""
+    session = storage.get_session(session_id)
+    
+    if not session:
+        raise HTTPException(status_code=404, detail="Сессия не найдена")
+    
+    for file in session.files:
+        if file.id == file_id:
+            if view_type:
+                file.viewType = view_type
+            if order > 0:
+                file.order = order
+            break
+    
+    storage.update_session(session)
+    
+    return {"success": True}
+
+
+@router.get("/files/preview/{filename}")
+async def get_file_preview(filename: str):
+    """Получение превью файла по имени"""
     from fastapi.responses import FileResponse
     
-    file_path = storage.get_file_path(session_id, filename)
+    # Ищем файл во всех сессиях
+    for session_id in storage.sessions.keys():
+        file_path = storage.get_file_path(session_id, filename)
+        if file_path and file_path.exists():
+            ext = file_path.suffix.lower()
+            mime_types = {
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".png": "image/png",
+                ".webp": "image/webp"
+            }
+            return FileResponse(file_path, media_type=mime_types.get(ext, "application/octet-stream"))
     
-    if not file_path:
-        raise HTTPException(status_code=404, detail="Файл не найден")
-    
-    # Определяем MIME тип
-    mime_types = {
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".png": "image/png",
-        ".webp": "image/webp"
-    }
-    
-    ext = file_path.suffix.lower()
-    media_type = mime_types.get(ext, "application/octet-stream")
-    
-    return FileResponse(file_path, media_type=media_type)
+    raise HTTPException(status_code=404, detail="Файл не найден")
