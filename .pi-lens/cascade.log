@@ -87,3 +87,4 @@
 {"ts":"2026-06-08T13:15:30.079Z","phase":"neighbor_snapshot","filePath":"/home/user/frontend/src/api/client.ts","neighborFile":"/home/user/frontend/src/App.tsx","diagnosticCount":3,"durationMs":0,"autoPropagate":true,"snapshotMissing":false,"snapshotAgeSec":2}
 {"ts":"2026-06-08T13:15:30.080Z","phase":"cascade_result","filePath":"/home/user/frontend/src/api/client.ts","neighborCount":1,"diagnosticCount":3,"metadata":{"filesWithErrors":1,"hasOutput":true,"noNeighbors":false,"noErrors":false,"neighbors":[{"file":"src/App.tsx","diagnostics":3}]}}
 {"ts":"2026-06-08T13:15:30.082Z","phase":"cascade_turn_end","filePath":"frontend/src/api/client.ts","neighborCount":1,"diagnosticCount":3,"metadata":{"fileCount":1,"mergedResults":1}}
+{"ts":"2026-06-08T13:22:33.759Z","phase":"cascade_skip","filePath":"/home/user/backend/services/yandex_art.py","reason":"primary_has_blockers"}
