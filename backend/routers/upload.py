@@ -85,14 +85,16 @@ async def list_files(session_id: str):
 async def update_file(
     session_id: str,
     file_id: str,
-    view_type: str = "",
-    order: int = 0
+    data: dict
 ):
     """Обновление файла (тип вида, порядок)"""
     session = storage.get_session(session_id)
     
     if not session:
         raise HTTPException(status_code=404, detail="Сессия не найдена")
+    
+    view_type = data.get("view_type", "")
+    order = data.get("order", 0)
     
     for file in session.files:
         if file.id == file_id:
