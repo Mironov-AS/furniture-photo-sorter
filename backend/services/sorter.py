@@ -32,28 +32,23 @@ def sort_and_rename(
     
     # Формируем результат
     result: Dict[str, Dict[str, str]] = {}
-    counter: Dict[str, int] = {}
-    sort_order = 0
+    global_counter = 0  # Один общий счётчик для всех файлов
     
     # Сначала проходим по типам в порядке шаблона
     for view_type in sorted_view_types:
         file_ids = grouped.get(view_type.name, [])
-        counter[view_type.name] = 1
         
         for file_id in file_ids:
             file = next((f for f in files if f.id == file_id), None)
             if not file:
                 continue
             
-            sort_order += 1
-            num = counter[view_type.name]
-            counter[view_type.name] += 1
-            
+            global_counter += 1
             ext = Path(file.originalName).suffix.lower()
             
             new_name = _generate_filename(
                 article=session.settings.article if session.settings.includeArticle else "",
-                number=num,
+                number=global_counter,
                 view_type=view_type.name if session.settings.includeViewType else "",
                 separator=session.settings.separator.value,
                 extension=ext
@@ -63,26 +58,26 @@ def sort_and_rename(
                 "oldName": file.filename,
                 "newName": new_name,
                 "viewType": view_type.name,
-                "sortOrder": sort_order
+                "sortOrder": global_counter
             }
     
     # Добавляем файлы без типа в конец
     for file in files:
-        if not file.viewType or file.viewType == "Неопределённая":
+        if not file.viewType or file.viewType == "Неопределённая" or file.viewType == "Без типа":
             if file.id not in result:
-                sort_order += 1
+                global_counter += 1
                 ext = Path(file.originalName).suffix.lower()
                 result[file.id] = {
                     "oldName": file.filename,
                     "newName": _generate_filename(
                         article=session.settings.article if session.settings.includeArticle else "",
-                        number=sort_order,
+                        number=global_counter,
                         view_type="",
                         separator=session.settings.separator.value,
                         extension=ext
                     ),
                     "viewType": "Без типа",
-                    "sortOrder": sort_order
+                    "sortOrder": global_counter
                 }
     
     return result
