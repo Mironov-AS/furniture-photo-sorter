@@ -23,7 +23,10 @@ function getFileName(
 	if (includeArticle && article) parts.push(article);
 	parts.push(String(index + 1).padStart(2, "0"));
 	if (includeViewType && file.viewType) {
-		const clean = file.viewType.replace(/\s*\([^)]*\)\s*/g, "").trim().replace(/\s+/g, separator);
+		const clean = file.viewType
+			.replace(/\s*\([^)]*\)\s*/g, "")
+			.trim()
+			.replace(/\s+/g, separator);
 		if (clean) parts.push(clean);
 	}
 	const ext = file.originalName.split(".").pop()?.toLowerCase() || "jpg";
@@ -89,11 +92,7 @@ export default function Step5Export({
 
 			<div className="export-actions">
 				{downloadUrl ? (
-					<a
-						href={downloadUrl}
-						className="btn btn-primary btn-lg"
-						download
-					>
+					<a href={downloadUrl} className="btn btn-primary btn-lg" download>
 						⬇️ Скачать архив
 					</a>
 				) : (
