@@ -340,23 +340,25 @@ function App() {
 					</div>
 				)}
 
-				{step > 1 && step < 5 && (
+				{step > 1 && (
 					<div className="wizard-footer">
 						<button className="btn btn-secondary" onClick={handleBack}>
 							← Назад
 						</button>
 
-						<button
-							className="btn btn-primary"
-							onClick={handleNext}
-							disabled={!canProceed() || isProcessing}
-						>
-							{isProcessing
-								? "Обработка..."
-								: step === 4
-									? "Создать архив"
-									: "Далее →"}
-						</button>
+						{step < 5 && (
+							<button
+								className="btn btn-primary"
+								onClick={handleNext}
+								disabled={!canProceed() || isProcessing}
+							>
+								{isProcessing
+									? "Обработка..."
+									: step === 4
+										? "Создать архив"
+										: "Далее →"}
+							</button>
+						)}
 					</div>
 				)}
 			</main>
