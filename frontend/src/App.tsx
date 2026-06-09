@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect } from "react";
 import type {
 	Session,
 	WizardStep,
-	ViewType,
 	Separator,
 	UploadedFile,
 	Template,
@@ -16,7 +15,6 @@ import {
 	processSession,
 	getDownloadUrl,
 	getTemplates,
-	getViewTypes,
 } from "./api/client";
 import Wizard from "./components/Wizard/Wizard";
 import Step1Templates from "./components/Wizard/Step1Templates";
@@ -34,7 +32,7 @@ function App() {
 	const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
 		null,
 	);
-	const [allViewTypes, setAllViewTypes] = useState<ViewType[]>([]);
+
 	const [files, setFiles] = useState<UploadedFile[]>([]);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
@@ -50,7 +48,6 @@ function App() {
 	// Загружаем шаблоны и справочник видов при старте
 	useEffect(() => {
 		loadTemplates();
-		loadViewTypes();
 	}, []);
 
 	const loadTemplates = async () => {
@@ -62,14 +59,6 @@ function App() {
 		}
 	};
 
-	const loadViewTypes = async () => {
-		try {
-			const vt = await getViewTypes();
-			setAllViewTypes(vt);
-		} catch (err) {
-			console.error("Ошибка загрузки справочника видов:", err);
-		}
-	};
 
 	const handleTemplateSelect = useCallback(async (template: Template) => {
 		setSelectedTemplate(template);
@@ -271,11 +260,7 @@ function App() {
 				return (
 					<Step3Classify
 						files={files}
-						viewTypes={
-							allViewTypes.length > 0
-								? allViewTypes
-								: selectedTemplate?.viewTypes || []
-						}
+						viewTypes={selectedTemplate?.viewTypes || []}
 						onFileViewTypeChange={handleFileViewTypeChange}
 					/>
 				);
