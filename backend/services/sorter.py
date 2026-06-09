@@ -60,7 +60,7 @@ def sort_and_rename(
             )
             
             result[file_id] = {
-                "oldName": file.originalName,
+                "oldName": file.filename,
                 "newName": new_name,
                 "viewType": view_type.name,
                 "sortOrder": sort_order
@@ -73,7 +73,7 @@ def sort_and_rename(
                 sort_order += 1
                 ext = Path(file.originalName).suffix.lower()
                 result[file.id] = {
-                    "oldName": file.originalName,
+                    "oldName": file.filename,
                     "newName": _generate_filename(
                         article=session.settings.article if session.settings.includeArticle else "",
                         number=sort_order,
