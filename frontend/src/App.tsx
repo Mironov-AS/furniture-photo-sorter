@@ -59,7 +59,6 @@ function App() {
 		}
 	};
 
-
 	const handleTemplateSelect = useCallback(async (template: Template) => {
 		setSelectedTemplate(template);
 		setIsLoading(true);
