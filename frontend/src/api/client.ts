@@ -39,9 +39,13 @@ export async function updateSettings(
 export async function uploadFiles(
 	sessionId: string,
 	files: File[],
+	defaultViewType?: string,
 ): Promise<{ uploaded: UploadedFile[]; errors: string[]; total: number }> {
 	const formData = new FormData();
 	files.forEach((file) => formData.append("files", file));
+	if (defaultViewType) {
+		formData.append("default_view_type", defaultViewType);
+	}
 
 	const response = await api.post(`/upload/${sessionId}`, formData, {
 		headers: { "Content-Type": "multipart/form-data" },

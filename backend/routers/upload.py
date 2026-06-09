@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form
 from config import get_settings
 from utils.storage import storage
 from models import UploadedFile as UploadedFileModel
@@ -10,7 +10,8 @@ settings = get_settings()
 @router.post("/upload/{session_id}")
 async def upload_files(
     session_id: str,
-    files: list[UploadFile] = File(...)
+    files: list[UploadFile] = File(...),
+    default_view_type: str = Form("")
 ):
     """Загрузка файлов в сессию"""
     session = storage.get_session(session_id)
@@ -41,6 +42,8 @@ async def upload_files(
         # Сохраняем файл
         try:
             uploaded_file = storage.save_file(session_id, content, file.filename)
+            if default_view_type:
+                uploaded_file.viewType = default_view_type
             uploaded_files.append(uploaded_file)
         except Exception as e:
             errors.append(f"{file.filename}: ошибка сохранения")

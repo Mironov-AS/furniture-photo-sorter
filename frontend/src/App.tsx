@@ -107,15 +107,19 @@ function App() {
 				setIsLoading(true);
 				setError(null);
 
-				const result = await uploadFiles(session.id, uploadedFiles);
+				// Добавляем файлы с дефолтным типом из шаблона
+				const defaultViewType =
+					selectedTemplate?.viewTypes[0]?.name || "Прямой вид";
+				const result = await uploadFiles(
+					session.id,
+					uploadedFiles,
+					defaultViewType,
+				);
 
 				if (result.errors.length > 0) {
 					setError(`Ошибки загрузки: ${result.errors.join(", ")}`);
 				}
 
-				// Добавляем файлы с дефолтным типом из шаблона
-				const defaultViewType =
-					selectedTemplate?.viewTypes[0]?.name || "Прямой вид";
 				const newFiles = result.uploaded.map((f, idx) => ({
 					...f,
 					viewType: defaultViewType,
