@@ -54,7 +54,7 @@ def sort_and_rename(
             new_name = _generate_filename(
                 article=session.settings.article if session.settings.includeArticle else "",
                 number=num,
-                view_type=view_type.name,
+                view_type=view_type.name if session.settings.includeViewType else "",
                 separator=session.settings.separator.value,
                 extension=ext
             )
@@ -74,7 +74,13 @@ def sort_and_rename(
                 ext = Path(file.originalName).suffix.lower()
                 result[file.id] = {
                     "oldName": file.originalName,
-                    "newName": f"{file.originalName}",
+                    "newName": _generate_filename(
+                        article=session.settings.article if session.settings.includeArticle else "",
+                        number=sort_order,
+                        view_type="",
+                        separator=session.settings.separator.value,
+                        extension=ext
+                    ),
                     "viewType": "Без типа",
                     "sortOrder": sort_order
                 }
@@ -92,17 +98,19 @@ def _generate_filename(
     """Генерирует имя файла по шаблону"""
     num_str = f"{number:02d}"
     
-    # Очищаем тип вида
-    view_type_clean = view_type.replace("(", "").replace(")", "").strip()
-    view_type_slug = view_type_clean.replace(" ", separator)
-    
     parts = []
     
     if article:
         parts.append(article)
     
     parts.append(num_str)
-    parts.append(view_type_slug)
+    
+    # Добавляем тип вида только если он указан и не пустой
+    if view_type and view_type.strip():
+        view_type_clean = view_type.replace("(", "").replace(")", "").strip()
+        view_type_slug = view_type_clean.replace(" ", separator)
+        if view_type_slug:
+            parts.append(view_type_slug)
     
     return f"{separator.join(parts)}{extension}"
 

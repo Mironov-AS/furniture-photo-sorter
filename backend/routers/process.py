@@ -18,15 +18,6 @@ async def process_session(session_id: str):
     if not session.files:
         raise HTTPException(status_code=400, detail="Нет файлов для обработки")
     
-    # Проверяем, что все файлы имеют тип вида
-    files_without_type = [f for f in session.files if not f.viewType]
-    
-    if files_without_type:
-        raise HTTPException(
-            status_code=400, 
-            detail=f"Не указан тип для {len(files_without_type)} файлов"
-        )
-    
     session.isProcessing = True
     storage.update_session(session)
     

@@ -40,6 +40,7 @@ class ProcessingSettings(BaseModel):
     viewTypes: List[ViewType] = []
     article: str = ""
     includeArticle: bool = True
+    includeViewType: bool = True
     separator: SeparatorEnum = SeparatorEnum.UNDERSCORE
 
 

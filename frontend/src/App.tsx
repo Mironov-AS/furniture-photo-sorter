@@ -38,6 +38,7 @@ function App() {
 	const [files, setFiles] = useState<UploadedFile[]>([]);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
+	const [includeViewType, setIncludeViewType] = useState(true);
 	const [separator, setSeparator] = useState<Separator>("_");
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -81,11 +82,13 @@ function App() {
 				viewTypes: template.viewTypes,
 				article: template.settings?.article || "",
 				includeArticle: template.settings?.includeArticle ?? true,
+				includeViewType: template.settings?.includeViewType ?? true,
 				separator: template.settings?.separator || "_",
 			});
 			setSession(newSession);
 			setArticle(template.settings?.article || "");
 			setIncludeArticle(template.settings?.includeArticle ?? true);
+			setIncludeViewType(template.settings?.includeViewType ?? true);
 			setSeparator(template.settings?.separator || "_");
 			setStep(2);
 		} catch (err) {
@@ -94,7 +97,7 @@ function App() {
 		} finally {
 			setIsLoading(false);
 		}
-		}, []);
+	}, []);
 
 	const handleFilesUpload = useCallback(
 		async (uploadedFiles: File[]) => {
@@ -174,6 +177,7 @@ function App() {
 					viewTypes: selectedTemplate?.viewTypes || [],
 					article,
 					includeArticle,
+					includeViewType,
 					separator,
 				});
 				setStep(3);
@@ -185,6 +189,7 @@ function App() {
 					viewTypes: selectedTemplate?.viewTypes || [],
 					article,
 					includeArticle,
+					includeViewType,
 					separator,
 				});
 
@@ -216,6 +221,7 @@ function App() {
 		setSession(null);
 		setArticle("");
 		setIncludeArticle(true);
+		setIncludeViewType(true);
 		setSeparator("_");
 		setDownloadUrl(null);
 		setStep(1);
@@ -277,6 +283,8 @@ function App() {
 						onArticleChange={setArticle}
 						includeArticle={includeArticle}
 						onIncludeArticleChange={setIncludeArticle}
+						includeViewType={includeViewType}
+						onIncludeViewTypeChange={setIncludeViewType}
 						separator={separator}
 						onSeparatorChange={setSeparator}
 					/>

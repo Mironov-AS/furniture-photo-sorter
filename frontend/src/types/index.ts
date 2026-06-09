@@ -30,6 +30,7 @@ export interface ProcessingSettings {
 	viewTypes: ViewType[];
 	article: string;
 	includeArticle: boolean;
+	includeViewType: boolean;
 	separator: Separator;
 }
 
@@ -51,6 +52,7 @@ export interface Template {
 	settings: {
 		article: string;
 		includeArticle: boolean;
+		includeViewType: boolean;
 		separator: Separator;
 	};
 	createdAt: string;

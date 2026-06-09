@@ -6,6 +6,8 @@ interface Props {
 	onArticleChange: (article: string) => void;
 	includeArticle: boolean;
 	onIncludeArticleChange: (include: boolean) => void;
+	includeViewType: boolean;
+	onIncludeViewTypeChange: (include: boolean) => void;
 	separator: Separator;
 	onSeparatorChange: (separator: Separator) => void;
 }
@@ -16,6 +18,8 @@ export default function Step4Naming({
 	onArticleChange,
 	includeArticle,
 	onIncludeArticleChange,
+	includeViewType,
+	onIncludeViewTypeChange,
 	separator,
 	onSeparatorChange,
 }: Props) {
@@ -29,19 +33,20 @@ export default function Step4Naming({
 		// Номер
 		parts.push(String(index + 1).padStart(2, "0"));
 
-		// Тип вида (очищаем)
-		const viewTypeClean = file.viewType
-			.replace(/\s*\([^)]*\)\s*/g, "")
-			.trim()
-			.replace(/\s+/g, "_");
-		parts.push(viewTypeClean);
+		// Тип вида (если включено)
+		if (includeViewType && file.viewType) {
+			const viewTypeClean = file.viewType
+				.replace(/\s*\([^)]*\)\s*/g, "")
+				.trim()
+				.replace(/\s+/g, "_");
+			parts.push(viewTypeClean);
+		}
 
 		// Расширение
 		const ext = file.originalName.split(".").pop()?.toLowerCase() || "jpg";
 		return parts.join(separator) + "." + ext;
 	};
 
-	// Сортируем файлы по порядку видов в шаблоне
 	const sortedFiles = [...files].sort((a, b) => {
 		const aIndex = files.findIndex((f) => f.id === a.id);
 		const bIndex = files.findIndex((f) => f.id === b.id);
@@ -76,13 +81,19 @@ export default function Step4Naming({
 				</div>
 
 				<div className="setting-group">
+					<label className="checkbox">
+						<input
+							type="checkbox"
+							checked={includeViewType}
+							onChange={(e) => onIncludeViewTypeChange(e.target.checked)}
+						/>
+						Включить тип вида в имя файла
+					</label>
 					<label>
 						<span>Разделитель:</span>
 						<select
 							value={separator}
-							onChange={(e) =>
-								onSeparatorChange(e.target.value as Separator)
-							}
+							onChange={(e) => onSeparatorChange(e.target.value as Separator)}
 							className="form-select"
 						>
 							<option value="_">Нижнее подчёркивание (_)</option>

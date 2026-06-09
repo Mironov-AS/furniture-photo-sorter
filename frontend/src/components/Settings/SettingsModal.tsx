@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import type { ViewType, Template } from "../../types";
-import { getViewTypes, getTemplates, saveTemplate, deleteTemplate } from "../../api/client";
+import {
+	getViewTypes,
+	getTemplates,
+	saveTemplate,
+	deleteTemplate,
+} from "../../api/client";
 
 interface Props {
 	isOpen: boolean;
@@ -8,11 +13,13 @@ interface Props {
 }
 
 export default function SettingsModal({ isOpen, onClose }: Props) {
-	const [activeTab, setActiveTab] = useState<"viewTypes" | "templates">("viewTypes");
+	const [activeTab, setActiveTab] = useState<"viewTypes" | "templates">(
+		"viewTypes",
+	);
 	const [viewTypes, setViewTypes] = useState<ViewType[]>([]);
 	const [templates, setTemplates] = useState<Template[]>([]);
 	const [newViewType, setNewViewType] = useState("");
-	
+
 	// Состояние для создания/редактирования шаблона
 	const [showTemplateForm, setShowTemplateForm] = useState(false);
 	const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
@@ -81,7 +88,10 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 		if (isSelected) {
 			setSelectedViewTypes(selectedViewTypes.filter((v) => v.id !== vt.id));
 		} else {
-			setSelectedViewTypes([...selectedViewTypes, { ...vt, order: selectedViewTypes.length + 1 }]);
+			setSelectedViewTypes([
+				...selectedViewTypes,
+				{ ...vt, order: selectedViewTypes.length + 1 },
+			]);
 		}
 	};
 
@@ -89,7 +99,10 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 		const newList = [...selectedViewTypes];
 		const targetIndex = direction === "up" ? index - 1 : index + 1;
 		if (targetIndex < 0 || targetIndex >= newList.length) return;
-		[newList[index], newList[targetIndex]] = [newList[targetIndex], newList[index]];
+		[newList[index], newList[targetIndex]] = [
+			newList[targetIndex],
+			newList[index],
+		];
 		setSelectedViewTypes(newList.map((v, i) => ({ ...v, order: i + 1 })));
 	};
 
@@ -108,7 +121,9 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 			} as any);
 
 			if (editingTemplate) {
-				setTemplates(templates.map((t) => t.id === editingTemplate.id ? template : t));
+				setTemplates(
+					templates.map((t) => (t.id === editingTemplate.id ? template : t)),
+				);
 			} else {
 				setTemplates([...templates, template]);
 			}
@@ -136,7 +151,9 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 			<div className="modal-content" onClick={(e) => e.stopPropagation()}>
 				<div className="modal-header">
 					<h2>⚙️ Настройки</h2>
-					<button className="modal-close" onClick={onClose}>✕</button>
+					<button className="modal-close" onClick={onClose}>
+						✕
+					</button>
 				</div>
 
 				<div className="modal-tabs">
@@ -157,8 +174,10 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 				<div className="modal-body">
 					{showTemplateForm ? (
 						<div className="template-form">
-							<h3>{editingTemplate ? "Редактирование шаблона" : "Новый шаблон"}</h3>
-							
+							<h3>
+								{editingTemplate ? "Редактирование шаблона" : "Новый шаблон"}
+							</h3>
+
 							<div className="form-group">
 								<label>Название:</label>
 								<input
@@ -174,7 +193,9 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 								<label>Выберите виды (в порядке съёмки):</label>
 								<div className="view-types-grid">
 									{viewTypes.map((vt) => {
-										const isSelected = selectedViewTypes.some((v) => v.id === vt.id);
+										const isSelected = selectedViewTypes.some(
+											(v) => v.id === vt.id,
+										);
 										return (
 											<button
 												key={vt.id}
@@ -201,12 +222,16 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 														className="btn-icon"
 														onClick={() => moveViewType(index, "up")}
 														disabled={index === 0}
-													>↑</button>
+													>
+														↑
+													</button>
 													<button
 														className="btn-icon"
 														onClick={() => moveViewType(index, "down")}
 														disabled={index === selectedViewTypes.length - 1}
-													>↓</button>
+													>
+														↓
+													</button>
 												</div>
 											</div>
 										))}
@@ -215,13 +240,18 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 							)}
 
 							<div className="form-actions">
-								<button className="btn btn-secondary" onClick={handleCancelTemplate}>
+								<button
+									className="btn btn-secondary"
+									onClick={handleCancelTemplate}
+								>
 									Отмена
 								</button>
 								<button
 									className="btn btn-primary"
 									onClick={handleSaveTemplate}
-									disabled={!templateName.trim() || selectedViewTypes.length === 0}
+									disabled={
+										!templateName.trim() || selectedViewTypes.length === 0
+									}
 								>
 									Сохранить
 								</button>
@@ -264,7 +294,11 @@ export default function SettingsModal({ isOpen, onClose }: Props) {
 						</div>
 					) : (
 						<div className="templates-manager">
-							<button className="btn btn-primary" onClick={handleNewTemplate} style={{ marginBottom: "16px" }}>
+							<button
+								className="btn btn-primary"
+								onClick={handleNewTemplate}
+								style={{ marginBottom: "16px" }}
+							>
 								+ Создать шаблон
 							</button>
 
