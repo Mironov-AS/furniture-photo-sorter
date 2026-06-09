@@ -1,17 +1,51 @@
-import type { UploadedFile } from "../../types";
+import type { UploadedFile, ViewType, Separator } from "../../types";
 
 interface Props {
 	files: UploadedFile[];
+	viewTypes: ViewType[];
+	article: string;
+	includeArticle: boolean;
+	includeViewType: boolean;
+	separator: Separator;
 	downloadUrl: string | null;
 	onRestart: () => void;
 }
 
-export default function Step5Export({ files, downloadUrl, onRestart }: Props) {
-	// Сортируем файлы в порядке шаблона
+function getFileName(
+	file: UploadedFile,
+	index: number,
+	article: string,
+	includeArticle: boolean,
+	includeViewType: boolean,
+	separator: Separator,
+): string {
+	const parts: string[] = [];
+	if (includeArticle && article) parts.push(article);
+	parts.push(String(index + 1).padStart(2, "0"));
+	if (includeViewType && file.viewType) {
+		const clean = file.viewType.replace(/\s*\([^)]*\)\s*/g, "").trim().replace(/\s+/g, separator);
+		if (clean) parts.push(clean);
+	}
+	const ext = file.originalName.split(".").pop()?.toLowerCase() || "jpg";
+	return parts.join(separator) + "." + ext;
+}
+
+export default function Step5Export({
+	files,
+	viewTypes,
+	article,
+	includeArticle,
+	includeViewType,
+	separator,
+	downloadUrl,
+	onRestart,
+}: Props) {
+	// Сортировка: по порядку типов в шаблоне, затем по порядку файлов
 	const sortedFiles = [...files].sort((a, b) => {
-		const aIndex = files.findIndex((f) => f.id === a.id);
-		const bIndex = files.findIndex((f) => f.id === b.id);
-		return aIndex - bIndex;
+		const aVtIndex = viewTypes.findIndex((vt) => vt.name === a.viewType);
+		const bVtIndex = viewTypes.findIndex((vt) => vt.name === b.viewType);
+		if (aVtIndex !== bVtIndex) return aVtIndex - bVtIndex;
+		return a.order - b.order;
 	});
 
 	return (
@@ -26,7 +60,7 @@ export default function Step5Export({ files, downloadUrl, onRestart }: Props) {
 				</div>
 			</div>
 
-			<h3>Порядок файлов в архиве:</h3>
+			<h3>Итоговый порядок и именование:</h3>
 			<div className="export-list">
 				{sortedFiles.map((file, index) => (
 					<div key={file.id} className="export-item">
@@ -37,7 +71,16 @@ export default function Step5Export({ files, downloadUrl, onRestart }: Props) {
 							className="export-thumb"
 						/>
 						<div className="export-info">
-							<span className="export-original">{file.originalName}</span>
+							<code className="preview-name">
+								{getFileName(
+									file,
+									index,
+									article,
+									includeArticle,
+									includeViewType,
+									separator,
+								)}
+							</code>
 							<span className="export-type">{file.viewType}</span>
 						</div>
 					</div>

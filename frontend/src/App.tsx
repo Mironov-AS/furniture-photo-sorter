@@ -297,6 +297,11 @@ function App() {
 				return (
 					<Step5Export
 						files={files}
+						viewTypes={selectedTemplate?.viewTypes || []}
+						article={article}
+						includeArticle={includeArticle}
+						includeViewType={includeViewType}
+						separator={separator}
 						downloadUrl={downloadUrl}
 						onRestart={handleRestart}
 					/>
