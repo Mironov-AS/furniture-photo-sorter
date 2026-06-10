@@ -1,7 +1,8 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException, Form
 from config import get_settings
 from utils.storage import storage
-from models import UploadedFile as UploadedFileModel
+from models import UploadedFile as UploadedFileModel, ColorInfo
+from services.color_analyzer import detect_dominant_color, find_best_color_match
 
 router = APIRouter(prefix="/api", tags=["upload"])
 settings = get_settings()
@@ -44,6 +45,25 @@ async def upload_files(
             uploaded_file = storage.save_file(session_id, content, file.filename)
             if default_view_type:
                 uploaded_file.viewType = default_view_type
+
+            # Автоматическое определение цвета через CV
+            try:
+                color_result = detect_dominant_color(content)
+                if color_result:
+                    uploaded_file.suggestedColor = ColorInfo(
+                        name=color_result["name"],
+                        rgb=color_result["rgb"],
+                        confidence=color_result["confidence"],
+                    )
+                    # Автоназначаем цвет если есть точное совпадение в сессии
+                    matched_id = find_best_color_match(
+                        color_result["name"], session.settings.colors
+                    )
+                    if matched_id:
+                        uploaded_file.colorId = matched_id
+            except Exception:
+                pass  # CV — опционально, не ломаем загрузку
+
             uploaded_files.append(uploaded_file)
         except Exception as e:
             errors.append(f"{file.filename}: ошибка сохранения")

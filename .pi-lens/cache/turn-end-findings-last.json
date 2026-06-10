@@ -1,6 +1,6 @@
 {
-  "signature": "frontend/src/components/Wizard/Step5Export.tsx::ℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 1 across 1 file(s).\nTop rules: function-in-loop×1\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
-  "sessionId": "lens-mq7t13wb-0079bc5a",
-  "projectSeqStart": 191,
-  "projectSeqEnd": 192
+  "signature": "frontend/src/components/Wizard/Step2Upload.tsx::ℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 2 across 1 file(s).\nTop rules: high-complexity×1, high-fan-out×1\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
+  "sessionId": "lens-mq7wropr-6742f641",
+  "projectSeqStart": 203,
+  "projectSeqEnd": 204
 }

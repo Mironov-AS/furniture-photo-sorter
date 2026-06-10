@@ -20,6 +20,11 @@ function formatFileSize(bytes: number): string {
 	return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
 }
 
+function rgbToCss(rgb: number[] | undefined): string {
+	if (!rgb || rgb.length < 3) return "transparent";
+	return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+}
+
 export default function Step2Upload({
 	files,
 	colors,
@@ -134,45 +139,101 @@ export default function Step2Upload({
 						</div>
 
 						<div className="file-grid">
-							{files.map((file, index) => (
-								<div key={file.id} className="file-item">
-									<img
-										src={file.previewUrl}
-										alt={file.originalName}
-										className="file-preview"
-									/>
-									<div className="file-info">
-										<div className="file-number">#{index + 1}</div>
-										<div className="file-name">{file.originalName}</div>
-										<div className="file-size">{formatFileSize(file.size)}</div>
-										<div className="file-type">{file.viewType}</div>
+							{files.map((file, index) => {
+								const suggested = file.suggestedColor;
+								const suggestedColorId = suggested
+									? colors.find(
+												(c) =>
+													c.name.toLowerCase() ===
+													suggested.name.toLowerCase(),
+										)?.id
+									: undefined;
+								return (
+									<div key={file.id} className="file-item">
+										<img
+											src={file.previewUrl}
+											alt={file.originalName}
+											className="file-preview"
+										/>
+										<div className="file-info">
+											<div className="file-number">#{index + 1}</div>
+											<div className="file-name">
+												{file.originalName}
+											</div>
+											<div className="file-size">
+												{formatFileSize(file.size)}
+											</div>
+											<div className="file-type">
+												{file.viewType}
+											</div>
 
-										{colors.length > 0 && (
-											<select
-												className="form-select color-select"
-												value={file.colorId}
-												onChange={(e) =>
-													onFileColorChange(file.id, e.target.value)
-												}
+											{/* Предложенный CV цвет */}
+											{suggested && suggested.name !== "Другой" && (
+												<div className="suggested-color">
+													<span
+														className="color-dot"
+														style={{
+															backgroundColor: rgbToCss(
+																suggested.rgb,
+															),
+														}}
+													/>
+													<span className="suggested-name">
+														{suggested.name}{" "}
+														{Math.round(
+																suggested.confidence * 100,
+															)}%
+													</span>
+													{suggestedColorId &&
+														file.colorId !== suggestedColorId && (
+															<button
+																className="btn-suggest"
+																onClick={() =>
+																	onFileColorChange(
+																		file.id,
+																		suggestedColorId,
+																	)
+																}
+															>
+																Применить
+															</button>
+														)}
+												</div>
+											)}
+
+											{colors.length > 0 && (
+												<select
+													className="form-select color-select"
+													value={file.colorId}
+													onChange={(e) =>
+														onFileColorChange(
+															file.id,
+															e.target.value,
+														)
+													}
+												>
+													<option value="">Без цвета</option>
+													{colors.map((color) => (
+														<option
+															key={color.id}
+															value={color.id}
+														>
+															{color.name}
+														</option>
+													))}
+												</select>
+											)}
+
+											<button
+												className="btn btn-secondary file-remove"
+												onClick={() => onDelete(file.id)}
 											>
-												<option value="">Без цвета</option>
-												{colors.map((color) => (
-													<option key={color.id} value={color.id}>
-														{color.name}
-													</option>
-												))}
-											</select>
-										)}
-
-										<button
-											className="btn btn-secondary file-remove"
-											onClick={() => onDelete(file.id)}
-										>
-											Удалить
-										</button>
+												Удалить
+											</button>
+										</div>
 									</div>
-								</div>
-							))}
+								);
+							})}
 						</div>
 					</div>
 				</>

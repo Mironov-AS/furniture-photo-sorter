@@ -15,6 +15,12 @@ class Color(BaseModel):
     name: str
 
 
+class ColorInfo(BaseModel):
+    name: str
+    rgb: List[int] = []
+    confidence: float = 0.0
+
+
 class ViewType(BaseModel):
     id: str
     name: str
@@ -32,6 +38,7 @@ class UploadedFile(BaseModel):
     viewType: str = ""
     order: int = 0
     colorId: str = ""
+    suggestedColor: Optional[ColorInfo] = None
 
 
 class ClassificationResult(BaseModel):

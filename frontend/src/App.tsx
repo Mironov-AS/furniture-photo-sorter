@@ -113,12 +113,49 @@ function App() {
 					setError(`Ошибки загрузки: ${result.errors.join(", ")}`);
 				}
 
-				const newFiles = result.uploaded.map((f, idx) => ({
-					...f,
-					viewType: defaultViewType,
-					order: files.length + idx + 1,
-					colorId: "",
-				}));
+				// Автосоздание цветов из CV предложений
+				const newColors: Color[] = [];
+				const existingNames = new Set(colors.map((c) => c.name.toLowerCase()));
+
+				for (const f of result.uploaded) {
+					if (f.suggestedColor && f.suggestedColor.name !== "Другой") {
+						const suggestedName = f.suggestedColor.name;
+						if (!existingNames.has(suggestedName.toLowerCase())) {
+							const newColor: Color = {
+								id: `color-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+								name: suggestedName,
+							};
+							newColors.push(newColor);
+							existingNames.add(suggestedName.toLowerCase());
+						}
+					}
+				}
+
+				if (newColors.length > 0) {
+					setColors((prev) => [...prev, ...newColors]);
+				}
+
+				// Строим маппинг имена -> colorId (включая новые)
+				const allColors = [...colors, ...newColors];
+				const nameToId: Record<string, string> = {};
+				for (const c of allColors) {
+					nameToId[c.name.toLowerCase()] = c.id;
+				}
+
+				const newFiles = result.uploaded.map((f, idx) => {
+					// Если backend уже назначил colorId — используем его
+					// Иначе пытаемся сопоставить suggestedColor
+					let colorId = f.colorId || "";
+					if (!colorId && f.suggestedColor && f.suggestedColor.name !== "Другой") {
+						colorId = nameToId[f.suggestedColor.name.toLowerCase()] || "";
+					}
+					return {
+						...f,
+						viewType: defaultViewType,
+						order: files.length + idx + 1,
+						colorId,
+					};
+				});
 
 				setFiles((prev) => [...prev, ...newFiles]);
 				setUploadProgress(100);
@@ -129,7 +166,7 @@ function App() {
 				setIsLoading(false);
 			}
 		},
-		[session, selectedTemplate, files.length],
+		[session, selectedTemplate, files.length, colors],
 	);
 
 	const handleFileDelete = useCallback(

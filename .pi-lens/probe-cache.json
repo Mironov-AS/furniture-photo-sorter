@@ -14,11 +14,6 @@
     "mtimeMs": 1780922835695.704,
     "cachedAt": 1780922939099
   },
-  "biome": {
-    "path": "/home/user/.pi-lens/tools/node_modules/.bin/biome",
-    "mtimeMs": 1780922940283.11,
-    "cachedAt": 1780922941504
-  },
   "typescript-language-server": {
     "path": "/home/user/.pi-lens/tools/node_modules/.bin/typescript-language-server",
     "mtimeMs": 1780922543426.3,
@@ -43,5 +38,10 @@
     "path": "/home/user/.pi-lens/tools/node_modules/.bin/stylelint",
     "mtimeMs": 1780922602257.5725,
     "cachedAt": 1781080877235
+  },
+  "biome": {
+    "path": "/home/user/.pi-lens/tools/node_modules/.bin/biome",
+    "mtimeMs": 1780922940283.11,
+    "cachedAt": 1781080981345
   }
 }

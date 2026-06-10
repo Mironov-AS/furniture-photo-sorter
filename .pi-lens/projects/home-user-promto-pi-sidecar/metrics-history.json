@@ -88,14 +88,14 @@
     },
     "../frontend/src/App.tsx": {
       "latest": {
-        "commit": "d6c5066f",
-        "timestamp": "2026-06-10T08:28:17.057Z",
-        "mi": 20.1,
-        "cognitive": 124,
+        "commit": "8beaa9f2",
+        "timestamp": "2026-06-10T10:18:56.473Z",
+        "mi": 17.6,
+        "cognitive": 143,
         "nesting": 6,
-        "lines": 314,
-        "maxCyclomatic": 70,
-        "entropy": 6.65
+        "lines": 376,
+        "maxCyclomatic": 80,
+        "entropy": 6.81
       },
       "history": [
         {
@@ -237,20 +237,30 @@
           "lines": 314,
           "maxCyclomatic": 70,
           "entropy": 6.65
+        },
+        {
+          "commit": "8beaa9f2",
+          "timestamp": "2026-06-10T10:18:56.473Z",
+          "mi": 17.6,
+          "cognitive": 143,
+          "nesting": 6,
+          "lines": 376,
+          "maxCyclomatic": 80,
+          "entropy": 6.81
         }
       ],
-      "trend": "stable"
+      "trend": "regressing"
     },
     "../frontend/src/types/index.ts": {
       "latest": {
-        "commit": "d6c5066f",
-        "timestamp": "2026-06-10T08:26:50.990Z",
-        "mi": 46.2,
+        "commit": "8beaa9f2",
+        "timestamp": "2026-06-10T10:18:22.328Z",
+        "mi": 45.2,
         "cognitive": 0,
         "nesting": 0,
-        "lines": 54,
+        "lines": 61,
         "maxCyclomatic": 1,
-        "entropy": 4.8
+        "entropy": 4.86
       },
       "history": [
         {
@@ -282,6 +292,16 @@
           "lines": 54,
           "maxCyclomatic": 1,
           "entropy": 4.8
+        },
+        {
+          "commit": "8beaa9f2",
+          "timestamp": "2026-06-10T10:18:22.328Z",
+          "mi": 45.2,
+          "cognitive": 0,
+          "nesting": 0,
+          "lines": 61,
+          "maxCyclomatic": 1,
+          "entropy": 4.86
         }
       ],
       "trend": "stable"
@@ -603,14 +623,14 @@
     },
     "../frontend/src/components/Wizard/Step2Upload.tsx": {
       "latest": {
-        "commit": "d6c5066f",
-        "timestamp": "2026-06-10T08:28:31.914Z",
-        "mi": 33.4,
-        "cognitive": 12,
+        "commit": "8beaa9f2",
+        "timestamp": "2026-06-10T10:19:57.015Z",
+        "mi": 27.1,
+        "cognitive": 18,
         "nesting": 3,
-        "lines": 100,
-        "maxCyclomatic": 16,
-        "entropy": 5.32
+        "lines": 166,
+        "maxCyclomatic": 26,
+        "entropy": 5.96
       },
       "history": [
         {
@@ -622,10 +642,20 @@
           "lines": 100,
           "maxCyclomatic": 16,
           "entropy": 5.32
+        },
+        {
+          "commit": "8beaa9f2",
+          "timestamp": "2026-06-10T10:19:57.015Z",
+          "mi": 27.1,
+          "cognitive": 18,
+          "nesting": 3,
+          "lines": 166,
+          "maxCyclomatic": 26,
+          "entropy": 5.96
         }
       ],
-      "trend": "stable"
+      "trend": "regressing"
     }
   },
-  "capturedAt": "2026-06-10T08:28:36.949Z"
+  "capturedAt": "2026-06-10T10:20:02.015Z"
 }

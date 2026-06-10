@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-06-10T08:41:17.873Z",
+  "generatedAt": "2026-06-10T10:22:27.911Z",
   "scope": "turn_delta",
-  "sessionId": "lens-mq7t13wb-0079bc5a",
-  "turnIndex": 22,
-  "projectSeqStart": 192,
-  "projectSeqEnd": 193,
+  "sessionId": "lens-mq7wropr-6742f641",
+  "turnIndex": 18,
+  "projectSeqStart": 204,
+  "projectSeqEnd": 205,
   "deltaOnly": true,
   "files": [],
   "summary": {

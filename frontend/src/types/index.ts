@@ -12,6 +12,12 @@ export interface Color {
 	name: string;
 }
 
+export interface SuggestedColor {
+	name: string;
+	rgb: number[];
+	confidence: number;
+}
+
 export interface UploadedFile {
 	id: string;
 	filename: string;
@@ -22,6 +28,7 @@ export interface UploadedFile {
 	viewType: string; // Тип вида, выбранный пользователем
 	order: number; // Порядковый номер
 	colorId: string; // ID цвета
+	suggestedColor?: SuggestedColor; // Предложенный CV цвет
 }
 
 export interface ClassificationResult {
