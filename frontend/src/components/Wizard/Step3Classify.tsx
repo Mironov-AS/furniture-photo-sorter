@@ -44,13 +44,11 @@ export default function Step3Classify({
 								<div className="classify-color">
 									🎨 {getColorName(file.colorId)}
 								</div>
-								)}
+							)}
 							<select
 								className="classify-select"
 								value={file.viewType}
-								onChange={(e) =>
-									onFileViewTypeChange(file.id, e.target.value)
-								}
+								onChange={(e) => onFileViewTypeChange(file.id, e.target.value)}
 							>
 								<option value="">Выберите тип...</option>
 								{viewTypes.map((vt) => (

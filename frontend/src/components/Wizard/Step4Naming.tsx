@@ -119,7 +119,8 @@ export default function Step4Naming({
 							Создавать папки по цветам в архиве
 						</label>
 						<p className="hint">
-							В архиве будут созданы папки: {colors.map((c) => c.name).join(", ")}
+							В архиве будут созданы папки:{" "}
+							{colors.map((c) => c.name).join(", ")}
 						</p>
 					</div>
 				)}

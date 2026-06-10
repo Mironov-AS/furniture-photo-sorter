@@ -157,7 +157,13 @@ function App() {
 			if (session) {
 				try {
 					const file = files.find((f) => f.id === fileId);
-					await updateFile(session.id, fileId, viewType, file?.order, file?.colorId);
+					await updateFile(
+						session.id,
+						fileId,
+						viewType,
+						file?.order,
+						file?.colorId,
+					);
 				} catch (err) {
 					console.error("Ошибка сохранения типа:", err);
 				}
@@ -175,7 +181,13 @@ function App() {
 			if (session) {
 				try {
 					const file = files.find((f) => f.id === fileId);
-					await updateFile(session.id, fileId, file?.viewType || "", file?.order, colorId);
+					await updateFile(
+						session.id,
+						fileId,
+						file?.viewType || "",
+						file?.order,
+						colorId,
+					);
 				} catch (err) {
 					console.error("Ошибка сохранения цвета:", err);
 				}
