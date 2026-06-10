@@ -1,6 +1,6 @@
 {
-  "signature": "backend/services/yandex_art.py::Unresolved from this turn — backend/services/yandex_art.py:\n🔴 STOP — 1 issue(s) must be fixed:\n  L94: Cannot access attribute \"_call_openrouter_vision\" for class \"FurnitureViewClassifier*\"\n    Attribute \"_call_openrouter_vision\" is unknown",
-  "sessionId": "lens-mq5am07t-03e73e9f",
-  "projectSeqStart": 68,
-  "projectSeqEnd": 69
+  "signature": "frontend/src/components/Wizard/Step5Export.tsx::ℹ️ Advisory — no action required this turn:\nCode-quality warnings introduced/touched this turn: 1 across 1 file(s).\nTop rules: function-in-loop×1\nDetails written to .pi-lens/cache/code-quality-warnings.json\nNo action required unless you are already refactoring these areas.",
+  "sessionId": "lens-mq7t13wb-0079bc5a",
+  "projectSeqStart": 191,
+  "projectSeqEnd": 192
 }
