@@ -90,7 +90,7 @@ async def update_file(
     file_id: str,
     data: dict
 ):
-    """Обновление файла (тип вида, порядок)"""
+    """Обновление файла (тип вида, порядок, цвет)"""
     session = storage.get_session(session_id)
     
     if not session:
@@ -98,6 +98,7 @@ async def update_file(
     
     view_type = data.get("view_type", "")
     order = data.get("order", 0)
+    color_id = data.get("color_id", None)
     
     for file in session.files:
         if file.id == file_id:
@@ -105,6 +106,8 @@ async def update_file(
                 file.viewType = view_type
             if order > 0:
                 file.order = order
+            if color_id is not None:
+                file.colorId = color_id
             break
     
     storage.update_session(session)

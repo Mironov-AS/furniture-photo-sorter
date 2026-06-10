@@ -1,7 +1,8 @@
-import type { UploadedFile, Separator } from "../../types";
+import type { UploadedFile, Separator, Color } from "../../types";
 
 interface Props {
 	files: UploadedFile[];
+	colors: Color[];
 	article: string;
 	onArticleChange: (article: string) => void;
 	includeArticle: boolean;
@@ -10,10 +11,13 @@ interface Props {
 	onIncludeViewTypeChange: (include: boolean) => void;
 	separator: Separator;
 	onSeparatorChange: (separator: Separator) => void;
+	groupByColor: boolean;
+	onGroupByColorChange: (group: boolean) => void;
 }
 
 export default function Step4Naming({
 	files,
+	colors,
 	article,
 	onArticleChange,
 	includeArticle,
@@ -22,6 +26,8 @@ export default function Step4Naming({
 	onIncludeViewTypeChange,
 	separator,
 	onSeparatorChange,
+	groupByColor,
+	onGroupByColorChange,
 }: Props) {
 	const getFileName = (file: UploadedFile, index: number): string => {
 		const parts: string[] = [];
@@ -101,6 +107,22 @@ export default function Step4Naming({
 						</select>
 					</label>
 				</div>
+
+				{colors.length > 0 && (
+					<div className="setting-group">
+						<label className="checkbox">
+							<input
+								type="checkbox"
+								checked={groupByColor}
+								onChange={(e) => onGroupByColorChange(e.target.checked)}
+							/>
+							Создавать папки по цветам в архиве
+						</label>
+						<p className="hint">
+							В архиве будут созданы папки: {colors.map((c) => c.name).join(", ")}
+						</p>
+					</div>
+				)}
 			</div>
 
 			<h3>Превью имён файлов:</h3>

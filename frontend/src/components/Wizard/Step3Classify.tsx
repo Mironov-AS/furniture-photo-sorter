@@ -1,14 +1,16 @@
-import type { UploadedFile, ViewType } from "../../types";
+import type { UploadedFile, ViewType, Color } from "../../types";
 
 interface Props {
 	files: UploadedFile[];
 	viewTypes: ViewType[];
+	colors: Color[];
 	onFileViewTypeChange: (fileId: string, viewType: string) => void;
 }
 
 export default function Step3Classify({
 	files,
 	viewTypes,
+	colors,
 	onFileViewTypeChange,
 }: Props) {
 	// Группируем файлы по типу для отображения
@@ -16,6 +18,11 @@ export default function Step3Classify({
 	viewTypes.forEach((vt) => {
 		filesByType[vt.name] = files.filter((f) => f.viewType === vt.name);
 	});
+
+	const getColorName = (colorId: string) => {
+		const color = colors.find((c) => c.id === colorId);
+		return color?.name || "";
+	};
 
 	return (
 		<div className="step">
@@ -33,6 +40,11 @@ export default function Step3Classify({
 						/>
 						<div className="classify-info">
 							<div className="classify-name">{file.originalName}</div>
+							{getColorName(file.colorId) && (
+								<div className="classify-color">
+									🎨 {getColorName(file.colorId)}
+								</div>
+								)}
 							<select
 								className="classify-select"
 								value={file.viewType}

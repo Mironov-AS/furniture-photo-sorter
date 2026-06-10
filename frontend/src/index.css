@@ -1536,3 +1536,122 @@ body {
 	color: var(--color-text-secondary);
 	margin-bottom: 16px;
 }
+
+/* Color Manager */
+.color-manager {
+	background: var(--color-bg);
+	border-radius: var(--radius-md);
+	padding: 20px;
+}
+
+.color-manager h3 {
+	margin-top: 0;
+	font-size: 16px;
+}
+
+.color-input-row {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.color-input-row .form-input {
+	flex: 1;
+}
+
+.color-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.color-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	background: rgba(37, 99, 235, 0.1);
+	color: var(--color-primary);
+	border-radius: var(--radius-sm);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.color-tag-remove {
+	background: none;
+	border: none;
+	cursor: pointer;
+	font-size: 16px;
+	color: inherit;
+	padding: 0;
+	width: 18px;
+	height: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.color-tag-remove:hover {
+	color: var(--color-error);
+}
+
+.color-select {
+	margin-top: 6px;
+	font-size: 13px;
+	padding: 6px 10px;
+}
+
+.classify-color {
+	font-size: 12px;
+	color: var(--color-primary);
+	font-weight: 500;
+}
+
+.export-color {
+	font-size: 12px;
+	color: var(--color-accent);
+	font-weight: 500;
+}
+
+/* Folder Structure */
+.folder-structure {
+	margin: 20px 0;
+	padding: 16px;
+	background: var(--color-bg);
+	border-radius: var(--radius-md);
+}
+
+.folder-structure h3 {
+	margin-top: 0;
+}
+
+.folder-tree {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.folder-item {
+	padding: 10px 14px;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+}
+
+.folder-name {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.setting-group .hint {
+	font-size: 12px;
+	color: var(--color-text-secondary);
+	margin-top: 4px;
+}
+
+/* File number badge */
+.file-number {
+	font-size: 12px;
+	color: var(--color-text-secondary);
+	margin-bottom: 4px;
+}

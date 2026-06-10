@@ -7,6 +7,11 @@ export interface ViewType {
 	isCustom: boolean;
 }
 
+export interface Color {
+	id: string;
+	name: string;
+}
+
 export interface UploadedFile {
 	id: string;
 	filename: string;
@@ -16,6 +21,7 @@ export interface UploadedFile {
 	previewUrl: string;
 	viewType: string; // Тип вида, выбранный пользователем
 	order: number; // Порядковый номер
+	colorId: string; // ID цвета
 }
 
 export interface ClassificationResult {
@@ -28,10 +34,12 @@ export interface ClassificationResult {
 
 export interface ProcessingSettings {
 	viewTypes: ViewType[];
+	colors: Color[];
 	article: string;
 	includeArticle: boolean;
 	includeViewType: boolean;
 	separator: Separator;
+	groupByColor: boolean;
 }
 
 export interface Session {

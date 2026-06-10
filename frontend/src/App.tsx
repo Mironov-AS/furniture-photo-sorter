@@ -5,6 +5,7 @@ import type {
 	Separator,
 	UploadedFile,
 	Template,
+	Color,
 } from "./types";
 import {
 	createSession,
@@ -34,6 +35,8 @@ function App() {
 	);
 
 	const [files, setFiles] = useState<UploadedFile[]>([]);
+	const [colors, setColors] = useState<Color[]>([]);
+	const [groupByColor, setGroupByColor] = useState(true);
 	const [article, setArticle] = useState("");
 	const [includeArticle, setIncludeArticle] = useState(true);
 	const [includeViewType, setIncludeViewType] = useState(true);
@@ -68,10 +71,12 @@ function App() {
 			// Создаём сессию с настройками шаблона
 			const newSession = await createSession({
 				viewTypes: template.viewTypes,
+				colors: [],
 				article: template.settings?.article || "",
 				includeArticle: template.settings?.includeArticle ?? true,
 				includeViewType: template.settings?.includeViewType ?? true,
 				separator: template.settings?.separator || "_",
+				groupByColor: true,
 			});
 			setSession(newSession);
 			setArticle(template.settings?.article || "");
@@ -112,6 +117,7 @@ function App() {
 					...f,
 					viewType: defaultViewType,
 					order: files.length + idx + 1,
+					colorId: "",
 				}));
 
 				setFiles((prev) => [...prev, ...newFiles]);
@@ -150,27 +156,63 @@ function App() {
 			// Сохраняем на бэкенде
 			if (session) {
 				try {
-					await updateFile(session.id, fileId, viewType);
+					const file = files.find((f) => f.id === fileId);
+					await updateFile(session.id, fileId, viewType, file?.order, file?.colorId);
 				} catch (err) {
 					console.error("Ошибка сохранения типа:", err);
 				}
 			}
 		},
-		[session],
+		[session, files],
 	);
+
+	const handleFileColorChange = useCallback(
+		async (fileId: string, colorId: string) => {
+			setFiles((prev) =>
+				prev.map((f) => (f.id === fileId ? { ...f, colorId } : f)),
+			);
+
+			if (session) {
+				try {
+					const file = files.find((f) => f.id === fileId);
+					await updateFile(session.id, fileId, file?.viewType || "", file?.order, colorId);
+				} catch (err) {
+					console.error("Ошибка сохранения цвета:", err);
+				}
+			}
+		},
+		[session, files],
+	);
+
+	const handleAddColor = useCallback((name: string) => {
+		const newColor: Color = {
+			id: `color-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+			name,
+		};
+		setColors((prev) => [...prev, newColor]);
+	}, []);
+
+	const handleRemoveColor = useCallback((colorId: string) => {
+		setColors((prev) => prev.filter((c) => c.id !== colorId));
+		setFiles((prev) =>
+			prev.map((f) => (f.colorId === colorId ? { ...f, colorId: "" } : f)),
+		);
+	}, []);
 
 	const handleNext = useCallback(async () => {
 		if (!session) return;
 
 		try {
 			if (step === 2) {
-				// Сохраняем настройки именования
+				// Сохраняем настройки именования и цвета
 				await updateSettings(session.id, {
 					viewTypes: selectedTemplate?.viewTypes || [],
+					colors,
 					article,
 					includeArticle,
 					includeViewType,
 					separator,
+					groupByColor,
 				});
 				setStep(3);
 			} else if (step === 3) {
@@ -179,10 +221,12 @@ function App() {
 				// Сохраняем финальные настройки
 				await updateSettings(session.id, {
 					viewTypes: selectedTemplate?.viewTypes || [],
+					colors,
 					article,
 					includeArticle,
 					includeViewType,
 					separator,
+					groupByColor,
 				});
 
 				// Запускаем обработку
@@ -249,8 +293,12 @@ function App() {
 				return (
 					<Step2Upload
 						files={files}
+						colors={colors}
 						onUpload={handleFilesUpload}
 						onDelete={handleFileDelete}
+						onAddColor={handleAddColor}
+						onRemoveColor={handleRemoveColor}
+						onFileColorChange={handleFileColorChange}
 						isLoading={isLoading}
 						progress={uploadProgress}
 					/>
@@ -260,6 +308,7 @@ function App() {
 					<Step3Classify
 						files={files}
 						viewTypes={selectedTemplate?.viewTypes || []}
+						colors={colors}
 						onFileViewTypeChange={handleFileViewTypeChange}
 					/>
 				);
@@ -267,6 +316,7 @@ function App() {
 				return (
 					<Step4Naming
 						files={files}
+						colors={colors}
 						article={article}
 						onArticleChange={setArticle}
 						includeArticle={includeArticle}
@@ -275,6 +325,8 @@ function App() {
 						onIncludeViewTypeChange={setIncludeViewType}
 						separator={separator}
 						onSeparatorChange={setSeparator}
+						groupByColor={groupByColor}
+						onGroupByColorChange={setGroupByColor}
 					/>
 				);
 			case 5:
@@ -282,6 +334,8 @@ function App() {
 					<Step5Export
 						files={files}
 						viewTypes={selectedTemplate?.viewTypes || []}
+						colors={colors}
+						groupByColor={groupByColor}
 						article={article}
 						includeArticle={includeArticle}
 						includeViewType={includeViewType}

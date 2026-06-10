@@ -1,11 +1,15 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import type { UploadedFile } from "../../types";
+import type { UploadedFile, Color } from "../../types";
 
 interface Props {
 	files: UploadedFile[];
+	colors: Color[];
 	onUpload: (files: File[]) => void;
 	onDelete: (fileId: string) => void;
+	onAddColor: (name: string) => void;
+	onRemoveColor: (colorId: string) => void;
+	onFileColorChange: (fileId: string, colorId: string) => void;
 	isLoading: boolean;
 	progress: number;
 }
@@ -18,11 +22,17 @@ function formatFileSize(bytes: number): string {
 
 export default function Step2Upload({
 	files,
+	colors,
 	onUpload,
 	onDelete,
+	onAddColor,
+	onRemoveColor,
+	onFileColorChange,
 	isLoading,
 	progress,
 }: Props) {
+	const [newColorName, setNewColorName] = useState("");
+
 	const onDrop = useCallback(
 		(acceptedFiles: File[]) => {
 			onUpload(acceptedFiles);
@@ -40,6 +50,13 @@ export default function Step2Upload({
 		maxSize: 10 * 1024 * 1024,
 		disabled: isLoading,
 	});
+
+	const handleAddColor = () => {
+		if (newColorName.trim()) {
+			onAddColor(newColorName.trim());
+			setNewColorName("");
+		}
+	};
 
 	return (
 		<div className="step">
@@ -72,37 +89,93 @@ export default function Step2Upload({
 			)}
 
 			{files.length > 0 && (
-				<div className="file-list">
-					<div className="file-list-header">
-						<span className="file-list-title">
-							Загружено: {files.length} файл(ов)
-						</span>
+				<>
+					<div className="color-manager" style={{ marginTop: "24px" }}>
+						<h3>🎨 Цвета модели</h3>
+						<p>Добавьте цвета, чтобы сгруппировать фото в архиве по папкам.</p>
+
+						<div className="color-input-row">
+							<input
+								type="text"
+								value={newColorName}
+								onChange={(e) => setNewColorName(e.target.value)}
+								placeholder="Название цвета, например: Белый"
+								className="form-input"
+								onKeyDown={(e) => e.key === "Enter" && handleAddColor()}
+							/>
+							<button className="btn btn-primary" onClick={handleAddColor}>
+								Добавить
+							</button>
+						</div>
+
+						{colors.length > 0 && (
+							<div className="color-tags">
+								{colors.map((color) => (
+									<span key={color.id} className="color-tag">
+										{color.name}
+										<button
+											className="color-tag-remove"
+											onClick={() => onRemoveColor(color.id)}
+											title="Удалить"
+										>
+											×
+										</button>
+									</span>
+								))}
+							</div>
+						)}
 					</div>
 
-					<div className="file-grid">
-						{files.map((file, index) => (
-							<div key={file.id} className="file-item">
-								<img
-									src={file.previewUrl}
-									alt={file.originalName}
-									className="file-preview"
-								/>
-								<div className="file-info">
-									<div className="file-number">#{index + 1}</div>
-									<div className="file-name">{file.originalName}</div>
-									<div className="file-size">{formatFileSize(file.size)}</div>
-									<div className="file-type">{file.viewType}</div>
-									<button
-										className="btn btn-secondary file-remove"
-										onClick={() => onDelete(file.id)}
-									>
-										Удалить
-									</button>
+					<div className="file-list">
+						<div className="file-list-header">
+							<span className="file-list-title">
+								Загружено: {files.length} файл(ов)
+							</span>
+						</div>
+
+						<div className="file-grid">
+							{files.map((file, index) => (
+								<div key={file.id} className="file-item">
+									<img
+										src={file.previewUrl}
+										alt={file.originalName}
+										className="file-preview"
+									/>
+									<div className="file-info">
+										<div className="file-number">#{index + 1}</div>
+										<div className="file-name">{file.originalName}</div>
+										<div className="file-size">{formatFileSize(file.size)}</div>
+										<div className="file-type">{file.viewType}</div>
+
+										{colors.length > 0 && (
+											<select
+												className="form-select color-select"
+												value={file.colorId}
+												onChange={(e) =>
+													onFileColorChange(file.id, e.target.value)
+												}
+											>
+												<option value="">Без цвета</option>
+												{colors.map((color) => (
+													<option key={color.id} value={color.id}>
+														{color.name}
+													</option>
+												))}
+											</select>
+										)}
+
+										<button
+											className="btn btn-secondary file-remove"
+											onClick={() => onDelete(file.id)}
+										>
+											Удалить
+										</button>
+									</div>
 								</div>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</>
 			)}
 		</div>
 	);

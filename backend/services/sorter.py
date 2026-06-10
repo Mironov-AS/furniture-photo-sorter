@@ -1,6 +1,6 @@
 from models import Session, ViewType, UploadedFile
 from utils.storage import storage
-from typing import Dict, List
+from typing import Any, Dict, List
 import zipfile
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from pathlib import Path
 def sort_and_rename(
     session: Session,
     files: List[UploadedFile]
-) -> Dict[str, Dict[str, str]]:
+) -> Dict[str, Dict[str, Any]]:
     """
     Сортирует файлы по типам видов в порядке шаблона и генерирует новые имена.
     
@@ -110,10 +110,18 @@ def _generate_filename(
     return f"{separator.join(parts)}{extension}"
 
 
-def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]) -> str:
+def _get_color_name(session: Session, color_id: str) -> str:
+    """Получает имя цвета по ID"""
+    for color in session.settings.colors:
+        if color.id == color_id:
+            return color.name
+    return ""
+
+
+def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, Any]]) -> str:
     """
     Создаёт ZIP архив с отсортированными и переименованными файлами.
-    Все файлы в одной папке, в порядке шаблона.
+    Если включена группировка по цветам — создаёт папки по цветам.
     
     Returns:
         Путь к созданному ZIP файлу.
@@ -132,12 +140,25 @@ def create_zip_archive(session: Session, file_mapping: Dict[str, Dict[str, str]]
         key=lambda x: x[1].get("sortOrder", 0)
     )
     
+    # Собираем colorId для каждого file_id из сессии
+    file_color_map: Dict[str, str] = {}
+    for file in session.files:
+        file_color_map[file.id] = file.colorId
+    
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
         for file_id, mapping in sorted_mappings:
             file_path = storage.get_file_path(session.id, mapping["oldName"])
             
             if file_path and file_path.exists():
-                # Все файлы в одной папке
-                zipf.write(file_path, mapping["newName"])
+                color_id = file_color_map.get(file_id, "")
+                color_name = _get_color_name(session, color_id)
+                
+                # Если включена группировка по цветам и цвет указан — кладём в папку
+                if session.settings.groupByColor and color_name:
+                    arcname = f"{color_name}/{mapping['newName']}"
+                else:
+                    arcname = mapping["newName"]
+                
+                zipf.write(file_path, arcname)
     
     return str(zip_path)

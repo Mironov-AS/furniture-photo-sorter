@@ -10,6 +10,11 @@ class SeparatorEnum(str, Enum):
     SPACE = " "
 
 
+class Color(BaseModel):
+    id: str
+    name: str
+
+
 class ViewType(BaseModel):
     id: str
     name: str
@@ -26,6 +31,7 @@ class UploadedFile(BaseModel):
     previewUrl: str
     viewType: str = ""
     order: int = 0
+    colorId: str = ""
 
 
 class ClassificationResult(BaseModel):
@@ -38,10 +44,12 @@ class ClassificationResult(BaseModel):
 
 class ProcessingSettings(BaseModel):
     viewTypes: List[ViewType] = []
+    colors: List[Color] = []
     article: str = ""
     includeArticle: bool = True
     includeViewType: bool = True
     separator: SeparatorEnum = SeparatorEnum.UNDERSCORE
+    groupByColor: bool = True
 
 
 class Session(BaseModel):

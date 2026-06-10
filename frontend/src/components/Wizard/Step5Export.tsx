@@ -1,8 +1,10 @@
-import type { UploadedFile, ViewType, Separator } from "../../types";
+import type { UploadedFile, ViewType, Separator, Color } from "../../types";
 
 interface Props {
 	files: UploadedFile[];
 	viewTypes: ViewType[];
+	colors: Color[];
+	groupByColor: boolean;
 	article: string;
 	includeArticle: boolean;
 	includeViewType: boolean;
@@ -36,6 +38,8 @@ function getFileName(
 export default function Step5Export({
 	files,
 	viewTypes,
+	colors,
+	groupByColor,
 	article,
 	includeArticle,
 	includeViewType,
@@ -51,6 +55,27 @@ export default function Step5Export({
 		return a.order - b.order;
 	});
 
+	// Группировка по цветам для отображения структуры
+	const filesByColor: Record<string, UploadedFile[]> = {};
+	if (groupByColor && colors.length > 0) {
+		for (const color of colors) {
+			filesByColor[color.name] = sortedFiles.filter((f) => {
+				const fileColor = colors.find((c) => c.id === f.colorId);
+				return fileColor?.id === color.id;
+			});
+		}
+		// Файлы без цвета
+		const noColorFiles = sortedFiles.filter((f) => !f.colorId);
+		if (noColorFiles.length > 0) {
+			filesByColor["(без цвета)"] = noColorFiles;
+		}
+	}
+
+	const getColorName = (colorId: string) => {
+		const color = colors.find((c) => c.id === colorId);
+		return color?.name || "";
+	};
+
 	return (
 		<div className="step">
 			<h2>📦 Готовый архив</h2>
@@ -61,7 +86,28 @@ export default function Step5Export({
 					<span className="summary-number">{files.length}</span>
 					<span className="summary-label">фотографий</span>
 				</div>
+				{colors.length > 0 && groupByColor && (
+					<div className="summary-card">
+						<span className="summary-number">{colors.length}</span>
+						<span className="summary-label">цветов</span>
+					</div>
+				)}
 			</div>
+
+			{groupByColor && colors.length > 0 && (
+				<div className="folder-structure">
+					<h3>Структура архива:</h3>
+					<div className="folder-tree">
+						{Object.entries(filesByColor).map(([colorName, colorFiles]) => (
+							<div key={colorName} className="folder-item">
+								<div className="folder-name">
+									📁 {colorName} ({colorFiles.length} файлов)
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
 
 			<h3>Итоговый порядок и именование:</h3>
 			<div className="export-list">
@@ -85,6 +131,11 @@ export default function Step5Export({
 								)}
 							</code>
 							<span className="export-type">{file.viewType}</span>
+							{getColorName(file.colorId) && (
+								<span className="export-color">
+									🎨 {getColorName(file.colorId)}
+								</span>
+							)}
 						</div>
 					</div>
 				))}

@@ -113,10 +113,12 @@ export async function updateFile(
 	fileId: string,
 	viewType: string,
 	order?: number,
+	colorId?: string,
 ): Promise<void> {
 	await api.put(`/files/${sessionId}/${fileId}`, {
 		view_type: viewType,
 		order: order || 0,
+		color_id: colorId,
 	});
 }
 
